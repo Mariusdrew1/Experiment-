@@ -25,6 +25,7 @@ function openSearch() {
   layer.innerHTML = '<div class="searchShade"></div><div class="searchPanel"><div id="sres"></div></div>';
   document.body.appendChild(layer);
   layer.querySelector(".searchShade").addEventListener("click", closeSearch);
+  window.__pulseSearchOutside = function(e){ var sr=document.getElementById("srch"), panel=document.querySelector("#searchLayer .searchPanel"); if(sopen && sr && !sr.contains(e.target) && panel && !panel.contains(e.target)) closeSearch(); }; document.addEventListener("pointerdown",window.__pulseSearchOutside,true);
   var searchTouchY = 0; layer.querySelector(".searchPanel").addEventListener("touchstart", function(e){ if(e.touches.length===1) searchTouchY=e.touches[0].clientY; }, {passive:true});
   layer.querySelector(".searchPanel").addEventListener("touchend", function(e){ if(e.changedTouches.length===1 && searchTouchY>0 && e.changedTouches[0].clientY-searchTouchY>100 && this.scrollTop<=0) closeSearch(); searchTouchY=0; }, {passive:true});
   document.querySelector(".logo b").style.display = "none";
@@ -35,6 +36,7 @@ function closeSearch() {
   var q = document.getElementById("q"); q.value = ""; q.blur();
   document.getElementById("qx").style.display = "none";
   document.getElementById("srch").classList.remove("open");
+  if (window.__pulseSearchOutside) { document.removeEventListener("pointerdown",window.__pulseSearchOutside,true); window.__pulseSearchOutside=null; }
   var layer = document.getElementById("searchLayer"); if (layer) layer.remove();
   document.querySelector(".logo b").style.display = "";
 }
