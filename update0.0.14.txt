@@ -37,3 +37,10 @@
 #searchLayer #sres:empty{display:none}
 #searchLayer .sg button{padding:10px 14px;min-height:44px}
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  if ((b = t.closest("[data-sg]"))) return App.submitSearch(b.dataset.sg);
+=======
+  if ((b = t.closest("[data-sg]")) && W.tab !== "music") return App.submitSearch(b.dataset.sg);
+>>>>>>> REPLACE
