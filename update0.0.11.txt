@@ -1,0 +1,113 @@
+# Experiment Update 0.0.11 — Movie Center unified Netflix-inspired feed + Watch Together placeholder
+# Applies after update0.0.10. Keeps previous updates cumulative.
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  ["discover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],
+=======
+  ["watchtogether","Watch Together",'<path d="M16 10.5 22 7v10l-6-3.5M4 5h12v14H4z"/>']
+>>>>>>> REPLACE
+<<<<<<< FIND
+ if (k==="discover") { movieNav="discover";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
+ if (k==="back") { if(movieNav==="discover"&&sgenre){sgenre="";contextNav();renderMain();window.scrollTo(0,0);return;} movieNav="home";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
+ if (k==="watchlater") { movieNav="watchlater";contextNav();renderMain();window.scrollTo(0,0);return; }
+=======
+ if (k==="watchtogether") { movieNav="watchtogether";contextNav();renderMain();window.scrollTo(0,0);return; }
+ if (k==="back") { if(movieNav==="discover"&&sgenre){sgenre="";contextNav();renderMain();window.scrollTo(0,0);return;} movieNav="home";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
+ if (k==="watchlater") { movieNav="watchlater";contextNav();renderMain();window.scrollTo(0,0);return; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+function watchLaterHtml() { var list = S.wl || []; return '<div class="tt" style="margin-top:12px">Watch Later <small>' + list.length + '</small></div>' + (list.length ? '<div class="grid" style="--cols:' + (S.st.cols || 3) + '">' + list.map(card).join("") + '</div>' : '<div class="empty"><b>Watch Later este goală</b>Adaugă filme din Detalii folosind iconița ceas.</div>'); }
+=======
+function watchTogetherHtml() { return '<div class="watch-together-placeholder"><div class="wt-icon"><svg viewBox="0 0 24 24"><path d="M16 10.5 22 7v10l-6-3.5M4 5h12v14H4z"/></svg></div><h2>Watch Together</h2><p>Un spațiu pentru vizionare împreună. Funcția va fi disponibilă într-o actualizare viitoare.</p></div>'; }
+function watchLaterHtml() { var list = S.wl || []; return '<div class="tt" style="margin-top:12px">Watch Later <small>' + list.length + '</small></div>' + (list.length ? '<div class="grid" style="--cols:' + (S.st.cols || 3) + '">' + list.map(card).join("") + '</div>' : '<div class="empty"><b>Watch Later este goală</b>Adaugă filme din Detalii folosind iconița ceas.</div>'); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if (W.tab === "movies") { if (movieNav === "watchlater") mn.innerHTML = watchLaterHtml(); else if (movieNav === "discover") { mn.innerHTML = moviesDiscoverHtml(); moviesMount(); } else { mn.innerHTML = moviesHtml(); moviesMount(); } }
+=======
+  if (W.tab === "movies") { if (movieNav === "watchlater") mn.innerHTML = watchLaterHtml(); else if (movieNav === "watchtogether") mn.innerHTML = watchTogetherHtml(); else { mn.innerHTML = moviesHtml(); moviesMount(); } }
+>>>>>>> REPLACE
+<<<<<<< FIND
+function moviesHtml() {
+ var h = '<div id="hero"></div>';
+ var cont = S.hs.filter(function (x) { return x.item && x.d && x.ms > 20000 && x.ms / x.d < .95; }).slice(0, 12);
+ if (cont.length) h += '<div class="tt">Continuă vizionarea</div><div class="rail">' + cont.map(function (x) { var it = Object.assign({}, x.item); it.key = x.item.key; return card(it).replace('<div class="sb">', '<div class="sb">' + (x.ep ? "S" + x.ep.s + "E" + x.ep.e + " · " : "")); }).join("") + "</div>";
+ h += '<div class="tt">Populare acum</div><div class="rail" data-frow="pop">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + "</div>";
+ return h;
+}
+=======
+var MOVIE_GENRE_ROWS = ["Action","Animation","Comedy","Crime","Drama","Fantasy","Horror","Romance","Sci-Fi","Thriller"];
+function moviesHtml() {
+ var h = '<div id="hero"></div>' +
+  '<div class="movie-filter chips" role="group" aria-label="Tip de conținut">' +
+  [["all","Toate"],["movie","Filme"],["series","Seriale"],["anime","Anime"]].map(function(c){return '<button class="chip'+(stype===c[0]?" on":"")+'" data-ty="'+c[0]+'">'+c[1]+'</button>';}).join("") + '</div>';
+ var cont = S.hs.filter(function (x) { return x.item && x.d && x.ms > 20000 && x.ms / x.d < .95; }).slice(0, 12);
+ if (cont.length) h += '<div class="tt">Continuă vizionarea</div><div class="rail">' + cont.map(function (x) { var it = Object.assign({}, x.item); it.key = x.item.key; return card(it).replace('<div class="sb">', '<div class="sb">' + (x.ep ? "S" + x.ep.s + "E" + x.ep.e + " · " : "")); }).join("") + "</div>";
+ h += '<div class="tt">Popular acum</div><div class="rail" data-frow="pop">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + "</div>";
+ MOVIE_GENRE_ROWS.forEach(function(g){ h += '<div class="tt"><button class="genre-title" data-ge="'+esc(g)+'">'+esc(GRO[g]||g)+' <small>Vezi tot</small></button></div><div class="rail" data-frow="genre:'+esc(g)+'">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + '</div>'; });
+ h += '<div style="height:80px"></div>';
+ return h;
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+function moviesMount() {
+  if (io) io.disconnect(); io = null;
+  if (sgenre) return genreInit();
+  var rows = document.querySelectorAll("[data-frow]"), run = W.pool(2);
+  io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var el = e.target; run(function () { return fillRow(el); }); }); }, { rootMargin: "500px 0px" });
+  rows.forEach(function (r) { io.observe(r); });
+}
+function fillRow(el) {
+  var g = el.dataset.frow, genre = g === "pop" ? "" : g;
+  return feed(stype, genre, 0).then(function (l) {
+    if (!el.isConnected) return;
+    if (g === "pop") hero(l);
+    var use = l.filter(function (i) { return i.poster; }).slice(0, 24);
+    if (!use.length) { var t = el.previousElementSibling; if (t && t.classList.contains("tt")) t.remove(); el.remove(); return; }
+    el.innerHTML = use.map(card).join("");
+  }).catch(function () { if (el.isConnected) { el.innerHTML = '<div style="color:var(--mu);padding:10px 4px;font-size:13px">' + (Net.online() ? "Nu am putut încărca" : "Fără internet") + "</div>"; } });
+}
+=======
+function moviesMount() {
+  if (io) io.disconnect(); io = null;
+  var rows = document.querySelectorAll("[data-frow]"), run = W.pool(2);
+  io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); var el = e.target; run(function () { return fillRow(el); }); }); }, { rootMargin: "650px 0px" });
+  rows.forEach(function (r) { io.observe(r); });
+}
+function fillRow(el) {
+  var g = el.dataset.frow, genre = g === "pop" ? "" : g.indexOf("genre:") === 0 ? g.slice(6) : "";
+  return feed(stype, genre, 0).then(function (l) {
+    if (!el.isConnected) return;
+    if (g === "pop") hero(l);
+    var use = l.filter(function (i) { return i.poster; }).slice(0, 24);
+    if (!use.length) { var t = el.previousElementSibling; if (t && t.classList.contains("tt")) t.remove(); el.remove(); return; }
+    el.innerHTML = use.map(card).join("");
+  }).catch(function () { if (el.isConnected) { el.innerHTML = '<div style="color:var(--mu);padding:10px 4px;font-size:13px">' + (Net.online() ? "Nu am putut încărca" : "Fără internet") + "</div>"; } });
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if ((b = t.closest("[data-ty]"))) { stype = b.dataset.ty; return renderMain(); }
+=======
+  if ((b = t.closest("[data-ty]"))) { stype = b.dataset.ty; feedMemo.clear(); return renderMain(); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; window.scrollTo(0, 0); contextNav(); return renderMain(); }
+=======
+  if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; window.scrollTo(0, 0); return genreOpen(sgenre); }
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+nav button.on svg{color:#a18aff}
+=======
+nav button.on svg{color:#a18aff}
+.movie-filter{padding-top:12px;padding-bottom:8px}
+.genre-title{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:800;letter-spacing:.1px;text-align:left;width:100%;color:var(--tx)}
+.genre-title small{font-size:11px;color:var(--ac);font-weight:700}
+.watch-together-placeholder{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--st) + 60px) 36px 40px;color:var(--mu)}
+.watch-together-placeholder h2{color:var(--tx);font-size:22px;margin:16px 0 6px}
+.watch-together-placeholder p{font-size:13px;line-height:1.55;max-width:290px;margin:0}
+.wt-icon{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#7656ef33,#43a6ff22);border:1px solid #ffffff12;color:#a18aff}
+.wt-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+>>>>>>> REPLACE
+
