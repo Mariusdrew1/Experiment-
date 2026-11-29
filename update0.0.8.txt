@@ -1,0 +1,26 @@
+# Pulse Repair 0.0.8 — Favorite header/back, distinct Discover, Movie Center button
+# Applies after update0.0.7.
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+if (h === "logo") return setTab("movies"); if (h === "dl") return Off.open(); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
+=======
+if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+  if (t.closest("[data-mfav-back]")) { var back = document.querySelector("nav button[data-pn=mback]") || document.querySelector("nav button[data-pn=mhome]"); if (back) back.click(); else if (W.App && W.App.contextAction) W.App.contextAction("mhome"); return; }
+=======
+  if (t.closest("[data-mfav-back]")) { if (W.App && W.App.contextAction) W.App.contextAction("mback"); return; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+Music.favoritesHtml=function(){var l=M.fav||[],rid=reg(l);return '<div class="top" style="padding-top:calc(var(--st) + 10px)"><button class="rb" data-mfav-back aria-label="Înapoi">'+svg(I.back)+'</button><b style="flex:1;font-size:20px">Favorite</b><span></span></div><div class="tt">Favorite <small>'+l.length+' piese</small></div>'+(l.length?'<div class="acts"><button class="btn p" data-mfav-play>'+svg(I.play)+'Redă</button><button class="btn g" data-mfav-shuf>'+svg(I.shuffle)+'Amestecă</button></div>'+l.map(function(t,i){return li(t,rid,i,false);}).join(""):'<div class="empty"><b>Favoritele sunt goale</b>Apasă ♡ pe o piesă pentru a o adăuga aici.</div>')+'<div style="height:90px"></div>';};
+=======
+Music.favoritesHtml=function(){var l=M.fav||[],rid=reg(l);return '<div class="top" style="padding-top:calc(var(--st) + 10px)"><button class="rb" data-mfav-back aria-label="Înapoi">'+svg(I.back)+'</button><b style="flex:1;font-size:20px">Favorite <small style="font-size:12px;color:var(--mu);font-weight:600">'+l.length+' piese</small></b><span></span></div>'+(l.length?'<div class="acts"><button class="btn p" data-mfav-play>'+svg(I.play)+'Redă</button><button class="btn g" data-mfav-shuf>'+svg(I.shuffle)+'Amestecă</button></div>'+l.map(function(t,i){return li(t,rid,i,false);}).join(""):'<div class="empty"><b>Favoritele sunt goale</b>Apasă ♡ pe o piesă pentru a o adăuga aici.</div>')+'<div style="height:90px"></div>';};
+>>>>>>> REPLACE
+<<<<<<< FIND
+Music.discoverHtml=function(){var h='<div class="tt" style="margin-top:12px">Descoperă muzică</div><div class="chips">'+MOODS.map(function(m,i){return '<button class="chip" data-mood="'+i+'">'+m[0]+'</button>';}).join("")+'</div>';ROWS.forEach(function(r,i){h+='<div class="tt">'+esc(r[0])+'</div><div class="rail" data-yrow="'+i+'"><div class="skel" style="width:142px;height:190px;flex:none"></div><div class="skel" style="width:142px;height:190px;flex:none"></div><div class="skel" style="width:142px;height:190px;flex:none"></div></div>';});return h;};
+=======
+Music.discoverHtml=function(){var h='<div class="tt" style="margin-top:12px">Descoperă muzică <small>Explorare</small></div><div class="tt">Alege un vibe</div><div class="chips">'+MOODS.map(function(m,i){return '<button class="chip" data-mood="'+i+'">'+m[0]+'</button>';}).join("")+'</div><div class="tt">Descoperă după categorie</div>';var order=ROWS.slice().reverse();order.forEach(function(r,i){h+='<div class="tt">'+esc(r[0])+' <small>Descoperiri</small></div><div class="rail" data-yrow="'+(ROWS.indexOf(r))+'"><div class="skel" style="width:142px;height:190px;flex:none"></div><div class="skel" style="width:142px;height:190px;flex:none"></div><div class="skel" style="width:142px;height:190px;flex:none"></div></div>';});return h;};
+>>>>>>> REPLACE
