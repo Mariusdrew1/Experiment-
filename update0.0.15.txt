@@ -13,7 +13,7 @@ function localMediaContent(){
  if(localMediaTab==="movies"){
   var all=localItems(),list=all.filter(function(it){return localMediaType==="all"||it.type===localMediaType;});
   if(localMediaGenre)list=list.filter(function(it){return (it.genres||[]).indexOf(localMediaGenre)>=0;});
-  var resume=all.filter(function(it){return prog(it)>2;}).sort(function(a,b){return prog(b)-prog(a);}).slice(0,12);
+  var resume=all.filter(function(it){return prog(it)>2&&(localMediaType==="all"||it.type===localMediaType)&&(!localMediaGenre||(it.genres||[]).indexOf(localMediaGenre)>=0);}).sort(function(a,b){return prog(b)-prog(a);}).slice(0,12);
   var feature=resume[0]||list[0],genres={};
   all.forEach(function(it){(it.genres||[]).forEach(function(g){if(g)genres[g]=(genres[g]||0)+1;});});
   var h='<div class="lm-intro"><div><span class="lm-eyebrow">ON THIS DEVICE</span><h1>Filme &amp; seriale</h1><p>Biblioteca ta, fără streaming.</p></div><div class="lm-count"><b>'+all.length+'</b><span>titluri</span></div></div>'+
