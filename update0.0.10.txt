@@ -143,9 +143,9 @@ var CATS = [["music", "Music Center", "music"], ["movie", "Movie Center", "film"
   Off.act[id] = { s: ev.s, d: ev.d, t: ev.t, m: ev.m, rate: rate || (prev && prev.rate) || 0, at: now };
 >>>>>>> REPLACE
 <<<<<<< FIND
-  var s = page.querySelector('[data-ps="' + id + '"]'); if (s) s.textContent = (ev.t ? Math.round(p) + "% · " : "") + W.fmtSize(ev.d);
+var s = page.querySelector('[data-ps="' + id + '"]'); if (s) s.textContent = (ev.t ? Math.round(p) + "% · " : "") + W.fmtSize(ev.d);
 =======
-  var s = page.querySelector('[data-ps="' + id + '"]'), run = Off.act[id];
+var s = page.querySelector('[data-ps="' + id + '"]'), run = Off.act[id];
   if (s) { var speed = run && run.rate ? " · " + W.fmtSize(run.rate) + "/s" : ""; var eta = run && run.rate && ev.t > ev.d ? " · " + W.fmtTime((ev.t - ev.d) / run.rate) + " rămas" : ""; s.textContent = (ev.t ? Math.round(p) + "% · " : "") + W.fmtSize(ev.d) + speed + eta; }
 >>>>>>> REPLACE
 <<<<<<< FIND
