@@ -215,3 +215,13 @@ online: function () { return navigator.onLine !== false; },
 online: function () { try { if (N && N.hasInternet) return !!N.hasInternet(); } catch (e) {} return navigator.onLine !== false; },
 >>>>>>> REPLACE
 
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+var TABS = [["music", "Muzică", "music"], ["movies", "Filme", "film"], ["reader", "Citire", "read"]];
+W.tab = S.tab && TABS.some(function (t) { return t[0] === S.tab; }) ? S.tab : "music";
+S.tab = W.tab;
+=======
+var TABS = [["music", "Muzică", "music"], ["movies", "Filme", "film"], ["reader", "Citire", "read"]];
+W.tab = "movies"; S.tab = "movies";
+>>>>>>> REPLACE
