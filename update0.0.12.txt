@@ -1,0 +1,56 @@
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { clearTimeout(dt); q.blur(); App.runSearch(sq); } });
+  document.getElementById("qx").addEventListener("click", function (e) { e.stopPropagation(); q.value = ""; sq = ""; document.getElementById("qx").style.display = "none"; q.focus(); renderMain(); });
+=======
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { clearTimeout(dt); App.runSearch(sq); } if (e.key === "Escape") { closeSearch(); } });
+  document.getElementById("qx").addEventListener("click", function (e) { e.stopPropagation(); q.value = ""; sq = ""; document.getElementById("qx").style.display = "none"; q.focus(); App.runSearch(""); });
+>>>>>>> REPLACE
+<<<<<<< FIND
+function renderMain() {
+  if (!mn) return; var sy = window.scrollY;
+  if (sopen) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+=======
+function renderMain() {
+  if (!mn) return; var sy = window.scrollY;
+>>>>>>> REPLACE
+<<<<<<< FIND
+function openSearch() { if (sopen) return; sopen = true; document.getElementById("srch").classList.add("open"); document.querySelector(".logo b").style.display = "none"; renderMain(); }
+function closeSearch() { if (!sopen) return; sopen = false; sq = ""; var q = document.getElementById("q"); q.value = ""; q.blur(); document.getElementById("qx").style.display = "none"; document.getElementById("srch").classList.remove("open"); document.querySelector(".logo b").style.display = ""; renderMain(); }
+=======
+function openSearch() {
+  if (sopen) return; sopen = true;
+  document.getElementById("srch").classList.add("open");
+  var layer = document.createElement("div"); layer.id = "searchLayer"; layer.setAttribute("role","dialog"); layer.setAttribute("aria-label","Căutare");
+  layer.innerHTML = '<div class="searchShade"></div><div class="searchPanel"><div id="sres"></div></div>';
+  document.body.appendChild(layer);
+  layer.querySelector(".searchShade").addEventListener("click", closeSearch);
+  document.querySelector(".logo b").style.display = "none";
+  App.runSearch(sq, 1);
+}
+function closeSearch() {
+  if (!sopen) return; sopen = false; sq = "";
+  var q = document.getElementById("q"); q.value = ""; q.blur();
+  document.getElementById("qx").style.display = "none";
+  document.getElementById("srch").classList.remove("open");
+  var layer = document.getElementById("searchLayer"); if (layer) layer.remove();
+  document.querySelector(".logo b").style.display = "";
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var el = document.getElementById("sres"); if (!el) { mn.innerHTML = '<div id="sres"></div>'; el = document.getElementById("sres"); }
+=======
+  var el = document.getElementById("sres"); if (!el && sopen) { openSearch(); el = document.getElementById("sres"); }
+  if (!el) return;
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+.srch.open{border-color:#ff3d5788;background:var(--s2)}
+=======
+.srch.open{border-color:#ff3d5788;background:var(--s2)}
+#searchLayer{position:fixed;inset:calc(var(--hd) + var(--st)) 0 0;z-index:90;overflow:hidden}
+#searchLayer .searchShade{position:absolute;inset:0;background:rgba(4,6,14,.72);backdrop-filter:blur(5px)}
+#searchLayer .searchPanel{position:absolute;inset:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:8px 0 calc(var(--nv) + var(--sb) + 24px);animation:searchIn .16s ease-out}
+#searchLayer #sres{min-height:100%;padding-bottom:18px}
+@keyframes searchIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+>>>>>>> REPLACE
