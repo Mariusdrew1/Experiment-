@@ -1,0 +1,65 @@
+# Pulse Update 0.0.10 — Navigation polish, focused discovery and resilient Music pages
+# Builds on 0.0.1–0.0.9. Keeps Local Media and playback architecture unchanged.
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+ var active = W.tab === "music" ? musicNav : movieNav;
+=======
+ var active = W.tab === "music" ? (musicNav === "radio" ? "mradio" : musicNav === "playlists" ? "mplaylists" : musicNav === "fav" ? "mfav" : "mhome") : (movieNav === "discover" ? "discover" : movieNav === "watchlater" ? "watchlater" : "home");
+>>>>>>> REPLACE
+<<<<<<< FIND
+function moviesDiscoverHtml() {
+ if (sgenre) return '<div class="top"><button class="rb" data-pn="back" aria-label="Înapoi">' + svg(I.back) + '</button><b style="flex:1">' + GRO[sgenre] + '</b><span></span></div><div class="tt">' + GRO[sgenre] + '</div><div class="grid" id="gg" style="--cols:' + (S.st.cols || 3) + '"><div class="skel" style="aspect-ratio:2/3"></div>'.repeat(6) + '</div><div id="gs" style="height:60px"></div>';
+ var types = [["all","Toate"],["movie","Filme"],["series","Seriale"],["anime","Anime"]];
+ var h = '<div class="tt" style="margin-top:12px">Descoperă</div><div class="chips">' + types.map(function(c){return '<button class="chip'+(stype===c[0]?" on":"")+'" data-ty="'+c[0]+'">'+c[1]+'</button>';}).join("") + '</div><div class="tt">Genuri</div><div class="chips">' + Eng.GEN.map(function(g){return '<button class="chip" data-ge="'+g+'">'+GRO[g]+'</button>';}).join("") + '</div><div class="tt">Populare acum</div><div class="rail" data-frow="pop">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + '</div>';
+ Eng.GEN.forEach(function(g){h += '<div class="tt">'+GRO[g]+'</div><div class="rail" data-frow="'+g+'">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + '</div>';});
+ return h;
+}
+=======
+function moviesDiscoverHtml() {
+ if (sgenre) return '<div class="tt" style="margin-top:12px">' + esc(GRO[sgenre] || sgenre) + '</div><div class="grid" id="gg" style="--cols:' + (S.st.cols || 3) + '"><div class="skel" style="aspect-ratio:2/3"></div>'.repeat(6) + '</div><div id="gs" style="height:60px"></div>';
+ var types = [["all","Toate"],["movie","Filme"],["series","Seriale"],["anime","Anime"]];
+ var h = '<div class="tt" style="margin-top:12px">Descoperă</div><div class="chips">' + types.map(function(c){return '<button class="chip'+(stype===c[0]?" on":"")+'" data-ty="'+c[0]+'">'+c[1]+'</button>';}).join("") + '</div><div class="tt">Explorează genurile</div><div class="chips">' + Eng.GEN.map(function(g){return '<button class="chip" data-ge="'+esc(g)+'">'+esc(GRO[g] || g)+'</button>';}).join("") + '</div><div class="tt">Populare acum</div><div class="rail" data-frow="pop">' + '<div class="skel" style="width:118px;height:177px;flex:none"></div>'.repeat(5) + '</div><div style="height:80px"></div>';
+ return h;
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+    '<div class="pd-foot">Pulse Experimental · 0.0.2</div>';
+=======
+    '<div class="pd-foot">Pulse Experimental · 0.0.10</div>';
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+Music.favoritesHtml=function(){var l=M.fav||[],rid=reg(l);return '<div class="top" style="padding-top:calc(var(--st) + 10px)"><button class="rb" data-mfav-back aria-label="Înapoi">'+svg(I.back)+'</button><b style="flex:1;font-size:20px">Favorite <small style="font-size:12px;color:var(--mu);font-weight:600">'+l.length+' piese</small></b><span></span></div>'+(l.length?'<div class="acts"><button class="btn p" data-mfav-play>'+svg(I.play)+'Redă</button><button class="btn g" data-mfav-shuf>'+svg(I.shuffle)+'Amestecă</button></div>'+l.map(function(t,i){return li(t,rid,i,false);}).join(""):'<div class="empty"><b>Favoritele sunt goale</b>Apasă ♡ pe o piesă pentru a o adăuga aici.</div>')+'<div style="height:90px"></div>';};
+=======
+Music.favoritesHtml=function(){
+ var l=(M.fav||[]).map(function(t){
+  if(!t||typeof t!=="object")return null;
+  var x=t.item&&typeof t.item==="object"?t.item:t;
+  var title=x.t||x.title||x.name||"";
+  var url=x.u||x.url||x.videoUrl||"";
+  var id=x.id||x.videoId||url;
+  if(!title||!id)return null;
+  return {id:String(id),src:x.src||"yt",u:String(url),t:String(title),a:String(x.a||x.artist||x.author||""),i:String(x.i||x.thumbnail||x.image||""),d:+(x.d||x.duration||0)||0,al:x.al||""};
+ }).filter(Boolean);
+ var rid=reg(l);
+ var h='<div class="tt" style="margin-top:12px">Favorite <small>'+l.length+' piese</small></div>';
+ if(l.length)h+='<div class="acts"><button class="btn p" data-mfav-play>'+svg(I.play)+'Redă</button><button class="btn g" data-mfav-shuf>'+svg(I.shuffle)+'Amestecă</button></div>'+l.map(function(t,i){return li(t,rid,i,false);}).join("");
+ else h+='<div class="empty"><b>Favoritele sunt goale</b>Apasă ♡ pe o piesă pentru a o adăuga aici.</div>';
+ return h+'<div style="height:90px"></div>';
+};
+>>>>>>> REPLACE
+<<<<<<< FIND
+Music.radioHtml=function(){
+ var h='<div class="tt" style="margin-top:12px">Radio <small>Stații după vibe</small></div><div class="empty" style="padding:14px"><b>Alege o stație</b>Radio caută o piesă potrivită și pornește redarea continuă.</div><div class="chips">';
+ MOODS.forEach(function(m,i){h+='<button class="chip" data-radio-mood="'+i+'">'+esc(m[0])+'</button>';});
+ h+='</div><div style="height:90px"></div>';return h;
+};
+=======
+Music.radioHtml=function(){
+ var h='<div class="tt" style="margin-top:12px">Radio</div><div class="empty" style="padding:16px"><b>Un post pentru fiecare stare</b>Alege un vibe. Pulse caută piese potrivite și pornește radioul de la prima recomandare.</div><div class="tt">Alege atmosfera</div><div class="radio-grid">';
+ MOODS.forEach(function(m,i){h+='<button class="radio-station" data-radio-mood="'+i+'"><span class="radio-mark">'+svg(I.disc)+'</span><span class="radio-copy"><b>'+esc(m[0])+'</b><small>'+esc(m[1].replace(/\b(hits|music|songs|vibes)\b/gi,"").replace(/\s+/g," ").trim())+'</small></span><span class="radio-go">'+svg(I.play)+'</span></button>';});
+ h+='</div><div style="height:90px"></div>';return h;
+};
+>>>>>>> REPLACE
