@@ -101,3 +101,10 @@ nav button.on svg{color:var(--ac)}
 #mini .pr{height:2px}
 nav{display:flex}
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+<button class="logo" data-h="logo" aria-label="Biblioteca offline">
+=======
+<button class="logo" data-h="logo" aria-label="Music Center home">
+>>>>>>> REPLACE
