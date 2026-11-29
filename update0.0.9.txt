@@ -328,7 +328,7 @@ document.addEventListener("click", function (e) {
   var t = e.target, b;
   if ((b = t.closest("[data-lm-close]"))) { localMediaClose(); return; }
   if ((b = t.closest("[data-lm-tab]"))) { localMediaTab = b.dataset.lmTab; localMediaRender(); return; }
-  if ((b = t.closest("nav button"))) { return contextAction(b.dataset.pn); }
+  if ((b = t.closest("[data-pn]"))) { return contextAction(b.dataset.pn); }
   if ((b = t.closest("[data-h]"))) { var h = b.dataset.h; if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
   if (t.closest("[data-pickf]")) { try { N.pick(); } catch (x) {} return; }
   if ((b = t.closest("[data-ty]"))) { stype = b.dataset.ty; return renderMain(); }
@@ -597,7 +597,7 @@ Music.radioHtml=function(){
 Music.playlistsHtml=function(){
  var names=Object.keys(M.pls||{}),h='<div class="tt" style="margin-top:12px">Playlisturi <small>'+names.length+'</small></div><div class="acts"><button class="btn p" data-mnewpl>+ Playlist nou</button></div>';
  if(!names.length)return h+'<div class="empty"><b>Nu ai playlisturi încă</b>Creează un playlist și adaugă piese din meniul acestora.</div><div style="height:90px"></div>';
- h+='<div class="grid" style="--cols:2">'+names.map(function(n){var l=M.pls[n]||[];return '<button class="tile" data-mpl="'+esc(n)+'"><div class="sq">'+(l[0]?cover(l[0]):'<div class="fb">♪</div>')+'</div><b>'+esc(n)+'</b><span>'+l.length+' piese</span></button>';}).join("")+'</div><div style="height:90px"></div>';return h;
+ h+='<div class="rail">'+names.map(function(n){var l=M.pls[n]||[];return '<button class="tile" data-mpl="'+esc(n)+'"><div class="sq">'+(l[0]?cover(l[0]):'<div class="fb">♪</div>')+'</div><b>'+esc(n)+'</b><span>'+l.length+' piese</span></button>';}).join("")+'</div><div style="height:90px"></div>';return h;
 };
 Music.discoverHtml=Music.radioHtml;
 
