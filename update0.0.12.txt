@@ -25,6 +25,8 @@ function openSearch() {
   layer.innerHTML = '<div class="searchShade"></div><div class="searchPanel"><div id="sres"></div></div>';
   document.body.appendChild(layer);
   layer.querySelector(".searchShade").addEventListener("click", closeSearch);
+  var searchTouchY = 0; layer.querySelector(".searchPanel").addEventListener("touchstart", function(e){ if(e.touches.length===1) searchTouchY=e.touches[0].clientY; }, {passive:true});
+  layer.querySelector(".searchPanel").addEventListener("touchend", function(e){ if(e.changedTouches.length===1 && searchTouchY>0 && e.changedTouches[0].clientY-searchTouchY>100 && this.scrollTop<=0) closeSearch(); searchTouchY=0; }, {passive:true});
   document.querySelector(".logo b").style.display = "none";
   App.runSearch(sq, 1);
 }
