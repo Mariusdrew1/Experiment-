@@ -93,7 +93,7 @@ function fillRow(el) {
 <<<<<<< FIND
   if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; window.scrollTo(0, 0); contextNav(); return renderMain(); }
 =======
-  if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; window.scrollTo(0, 0); return genreOpen(sgenre); }
+  if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; movieNav = "discover"; contextNav(); window.scrollTo(0, 0); return renderMain(); }
 >>>>>>> REPLACE
 
 === PATCH: app/src/main/assets/index.html ===
