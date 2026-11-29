@@ -1,0 +1,103 @@
+# Pulse Update 0.0.6 — corrected section header, contextual bottom navigation, compact controls
+# Apply cumulatively after 0.0.5 on experimental.
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+var TABS = [["movies", "Filme", "film"]];
+W.tab = "movies"; S.tab = "movies";
+=======
+var TABS = [["music", "Muzică", "music"], ["movies", "Filme", "film"], ["reader", "Citire", "read"]];
+W.tab = S.tab && TABS.some(function (t) { return t[0] === S.tab; }) ? S.tab : "music";
+S.tab = W.tab;
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="music" aria-label="Music">' + svg(I.music) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
+=======
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="movies" aria-label="Movie Center">' + svg(I.film) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+'<div class="srch" id="srch">' + svg(I.search).replace("<svg ", '<svg width="19" height="19" ') + '<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Caută" aria-label="Căutare"><button id="qx" style="display:none;color:var(--mu)">' + svg(I.x).replace("<svg ", '<svg width="18" height="18" ') + '</button></div>' +
+=======
+'<div class="srch" id="srch"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Caută" aria-label="Căutare"><button id="qx" style="display:none;color:var(--mu)">' + svg(I.x).replace("<svg ", '<svg width="18" height="18 ') + '</button></div>' +
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+'<main id="mn"></main><div id="mini"></div><nav>' + TABS.map(function (t) { return '<button data-t="' + t[0] + '">' + svg(I[t[2]]) + t[1] + "</button>"; }).join("") + "</nav>";
+=======
+'<main id="mn"></main><div id="mini"></div><nav id="contextNav"></nav>';
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+function syncNav() { document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === W.tab); }); var q = document.getElementById("q"); if (q) q.placeholder = W.tab === "music" ? "Caută piese, albume, artiști" : W.tab === "movies" ? "Caută filme, seriale, anime" : "Caută"; var s = document.getElementById("srch"); if (s) s.style.opacity = W.tab === "reader" ? ".4" : ""; }
+=======
+function contextNav() {
+ var n = document.getElementById("contextNav"); if (!n) return;
+ if (W.tab === "reader") { n.style.display = "none"; n.innerHTML = ""; return; }
+ n.style.display = "";
+ var items = W.tab === "music" ? [["mhome","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["mdiscover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["mlibrary","Bibliotecă",'<path d="M4 5h16v15H4zM8 8h8M8 11h8M8 14h5"/>'],["mfav","Favorite",'<path d="M20.5 8.5c0 4.5-8.5 10-8.5 10s-8.5-5.5-8.5-10a4.5 4.5 0 0 1 8.5-1.6 4.5 4.5 0 0 1 8.5 1.6z"/>']] : [["home","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["discover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["library","Bibliotecă",'<path d="M4 5h16v15H4zM8 8h8M8 11h8M8 14h5"/>'],["list","Lista mea",'<path d="M5 6h2M10 6h9M5 12h2M10 12h9M5 18h2M10 18h9"/>']];
+ n.innerHTML = items.map(function(x){return '<button data-pn="'+x[0]+'" aria-label="'+x[1]+'"><svg viewBox="0 0 24 24" class="ico"><'+x[2]+'</svg><span>'+x[1]+'</span></button>';}).join("");
+}
+function navScroll(text) {
+ var els = Array.prototype.slice.call(document.querySelectorAll(".tt")); var el = els.find(function(x){return (x.textContent||"").toLowerCase().indexOf(text.toLowerCase())>=0;});
+ if(el) window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-78),behavior:"smooth"}); else window.scrollTo({top:0,behavior:"smooth"});
+}
+function contextAction(k) {
+ if(W.tab==="music") {
+  if(k==="mhome"){var b=document.querySelector('[data-msub="home"]');if(b)b.click();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mlibrary"){var b=document.querySelector('[data-msub="lib"]');if(b)b.click();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mdiscover"){var m=document.querySelector("[data-mood]");if(m)navScroll("mood");else window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mfav"){var b=document.querySelector('[data-mall="fav"]');if(b)b.click();else W.toast("Favoritele sunt disponibile din biblioteca Music.");return;}
+  return;
+ }
+ if(k==="home"){stype="all";sgenre="";renderMain();window.scrollTo({top:0,behavior:"smooth"});return;}
+ if(k==="discover"){navScroll("populare");return;}
+ if(k==="library"){navScroll("descărcate");if(!document.querySelector('.tt')||!Array.prototype.some.call(document.querySelectorAll(".tt"),function(x){return /descărcate|dispozitiv/i.test(x.textContent)}))navScroll("din dispozitiv");return;}
+ if(k==="list"){navScroll("continuă vizionarea");return;}
+}
+function syncNav() { contextNav(); var q = document.getElementById("q"); if (q) q.placeholder = W.tab === "music" ? "Caută piese, albume, artiști" : W.tab === "movies" ? "Caută filme, seriale, anime" : "Caută"; var s = document.getElementById("srch"); if (s) s.style.opacity = W.tab === "reader" ? ".4" : ""; }
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+if ((b = t.closest("nav button"))) { return setTab(b.dataset.t); }
+=======
+if ((b = t.closest("nav button"))) { return contextAction(b.dataset.pn); }
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+if (h === "logo") return setTab("movies"); if (h === "dl") return Off.open(); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu();
+=======
+if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu();
+>>>>>>> REPLACE
+
+<<<<<<< FIND
+if (W.tab !== "movies") { setTab("movies"); return true; }
+=======
+if (W.tab !== "music") { setTab("music"); return true; }
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--mu);border-radius:20px;transition:.2s}
+nav button svg{width:23px;height:23px}
+nav button.on{color:#fff;background:linear-gradient(135deg,#ff3d5733,#ff7a3d22)}
+nav button.on svg{color:var(--ac)}
+=======
+/* 0.0.6 — match bottom controls to the header icon language */
+nav{height:56px;padding:4px;border-radius:20px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:600;color:var(--mu);border-radius:15px;transition:.18s}
+nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+nav button span{line-height:1.1;white-space:nowrap}
+nav button.on{color:#fff;background:#ffffff0b}
+nav button.on svg{color:var(--ac)}
+#mini{height:52px;border-radius:16px;gap:8px;padding:5px 7px 5px 5px}
+#mini .art{width:40px;height:40px;border-radius:10px}
+#mini .ti b{font-size:12.5px}
+#mini .ti span{font-size:11px}
+#mini .bt{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+#mini .bt svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mini .bt.pp{background:none;color:var(--tx)}
+#mini .pr{height:2px}
+nav{display:flex}
+>>>>>>> REPLACE
