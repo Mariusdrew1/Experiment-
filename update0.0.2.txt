@@ -1,0 +1,86 @@
+# Pulse Update 0.0.2 — UI refresh, drawer navigation, extension settings
+# Apply over Update 0.0.1. Idempotent PATCH blocks.
+
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+</style>
+=======
+/* Pulse 0.0.2 visual refresh */
+:root{--bg:#090b19;--s1:#111329;--s2:#191c35;--s3:#252a49;--tx:#f3f2fb;--mu:#9297b8;--ac:#8b6cff;--ac2:#43b6ff;--grad:linear-gradient(135deg,#7958ff,#43b6ff);--cd:#111329;--am:#8b6cff}
+header{background:linear-gradient(#090b19f2 72%,#090b1900);border-bottom:1px solid #ffffff08}
+.logo b{background:linear-gradient(120deg,#a18aff,#5cbcff);-webkit-background-clip:text}
+.chip.on{background:linear-gradient(135deg,#7656ef,#4b91f5);color:white;border-color:transparent}
+nav{background:#111329e8;border-color:#aaa0ff1c}
+nav button.on{background:linear-gradient(135deg,#7756ef22,#43b6ff18)}
+nav button.on svg{color:#a18aff}
+.btn.p{background:linear-gradient(135deg,#7656ef,#43a6ff);box-shadow:0 8px 22px #7656ef30}
+.tag.dl{background:#7656ef}
+#mini .pr{background:#8b6cff}
+.card .pz{border:1px solid #ffffff0a}
+.hero{border:1px solid #ffffff12}
+.drawer-scrim{position:fixed;inset:0;z-index:300;background:#0009;opacity:0;transition:opacity .24s;backdrop-filter:blur(2px)}
+.drawer-scrim.show{opacity:1}
+.pulse-drawer{position:fixed;inset:0 auto 0 0;width:min(84vw,340px);z-index:301;background:linear-gradient(160deg,#111329,#090b19 72%);border-right:1px solid #ffffff14;box-shadow:24px 0 60px #0008;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(var(--st) + 16px) 16px calc(var(--sb) + 20px);overflow-y:auto}
+.pulse-drawer.open{transform:translateX(0)}
+.pd-brand{display:flex;align-items:center;gap:12px;padding:8px 8px 22px;border-bottom:1px solid #ffffff12;margin-bottom:12px}
+.pd-mark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#7656ef,#43a6ff);font-size:20px;font-weight:900;box-shadow:0 8px 25px #7656ef35}
+.pd-brand b{font-size:21px;letter-spacing:.2px}.pd-brand small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.pd-label{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#8187ab;padding:12px 10px 6px}
+.pd-item{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:12px 10px;border-radius:14px;color:#d9dbf2;font-weight:600;margin:2px 0}
+.pd-item svg{width:22px;height:22px;color:#a49aff;flex:none}
+.pd-item:active,.pd-item.active{background:#ffffff0b}
+.pd-item.active{color:#fff;background:linear-gradient(90deg,#7656ef20,#43b6ff0b)}
+.pd-item .pd-sub{margin-left:auto;color:#858bad;font-size:11px;font-weight:500}
+.pd-foot{margin:18px 8px 0;padding-top:14px;border-top:1px solid #ffffff10;color:#777e9e;font-size:12px}
+@media(min-width:600px){.pulse-drawer{width:320px}}
+</style>
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+App.menu = function () {
+  X.actions("Pulse", "Muzică, filme și anime · fără reclame", [{ id: "off", ic: "dl", t: "Biblioteca offline" }, { id: "ext", ic: "ext", t: "Extensii și surse", s: Eng.enabled().length + " active" }, { id: "set", ic: "gear", t: "Setări" }, { id: "about", ic: "info", t: "Despre și ce urmează" }], function (a) { if (a === "off") Off.open(); else if (a === "ext") App.go("ext"); else if (a === "set") App.go("settings"); else App.go("about"); });
+};
+=======
+App.menu = function () {
+  var old = document.querySelector(".pulse-drawer"), scr = document.querySelector(".drawer-scrim");
+  if (old) { old.classList.add("open"); if (scr) scr.classList.add("show"); return; }
+  var ico = function (key) { return svg(I[key] || I.list); };
+  scr = document.createElement("div"); scr.className = "drawer-scrim";
+  var d = document.createElement("aside"); d.className = "pulse-drawer";
+  d.innerHTML = '<div class="pd-brand"><div class="pd-mark">P</div><div><b>Pulse</b><small>Personal entertainment hub</small></div></div>' +
+    '<div class="pd-label">Bibliotecă</div>' +
+    '<button class="pd-item" data-pd="music">' + ico("music") + 'Muzică</button>' +
+    '<button class="pd-item" data-pd="movies">' + ico("film") + 'Movie Center</button>' +
+    '<button class="pd-item" data-pd="reader">' + ico("read") + 'Reader</button>' +
+    '<button class="pd-item" data-pd="off">' + ico("dl") + 'Offline & descărcări</button>' +
+    '<div class="pd-label">Aplicație</div>' +
+    '<button class="pd-item" data-pd="settings">' + ico("gear") + 'Setări</button>' +
+    '<button class="pd-item" data-pd="about">' + ico("info") + 'Despre & roadmap</button>' +
+    '<div class="pd-foot">Pulse Experimental · 0.0.2</div>';
+  function close(){ d.classList.remove("open"); scr.classList.remove("show"); setTimeout(function(){d.remove();scr.remove();},280); }
+  scr.addEventListener("click",close);
+  d.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-pd]");if(!b)return;var k=b.dataset.pd;close();if(k==="off")Off.open();else if(k==="settings"||k==="about")App.go(k);else setTab(k);});
+  document.body.appendChild(scr);document.body.appendChild(d);
+  requestAnimationFrame(function(){scr.classList.add("show");d.classList.add("open");});
+};
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-settings.js ===
+<<<<<<< FIND
+      head("Întreținere") +
+      row("cache", "Reîmprospătează catalogul", "Șterge cache-ul de feed și reia căutarea în surse") +
+      row("reset", "Resetează sursele", "Reinstalează sursele implicite, elimină extensiile adăugate");
+=======
+      head("Extensii") +
+      row("ext", "Manager extensii și surse", Eng.sources().length + " instalate · .pulse, Stremio și JS") +
+      head("Întreținere") +
+      row("cache", "Reîmprospătează catalogul", "Șterge cache-ul de feed și reia căutarea în surse") +
+      row("reset", "Resetează sursele", "Reinstalează sursele implicite, elimină extensiile adăugate");
+>>>>>>> REPLACE
+<<<<<<< FIND
+    if (k === "auto") { S.st.auto = S.st.auto === false; W.sv(); draw(); }
+=======
+    if (k === "ext") { St.open("ext"); return; }
+    if (k === "auto") { S.st.auto = S.st.auto === false; W.sv(); draw(); }
+>>>>>>> REPLACE
