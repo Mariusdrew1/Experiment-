@@ -1,6 +1,6 @@
 # Pulse Update 0.0.3 — lazy local music metadata processing
 # Apply over Update 0.0.1 and 0.0.2.
-=== PATCH: app/src/main/assets/pulse-music2.js ===
+=== PATCH: app/src/main/assets/pulse-music.js ===
 <<<<<<< FIND
   scanBuf = []; if (W.DB && DB.ready) DB.put("mx:local", LOC).catch(function () {});
   metaQ = LOC.filter(function (t) { return !t.mt; }).slice(0, 400); pump();
