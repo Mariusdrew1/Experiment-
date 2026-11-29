@@ -221,7 +221,7 @@ Off.open = function () {
     var t = ev.target;
     if (t.closest("[data-oc]")) return Off.close();
     var c = t.closest("[data-oc2]"); if (c) { cur = c.dataset.oc2; return render(); }
-    var m = t.closest("[data-om]"); if (m) { ev.stopPropagation(); return Off.cancel(m.dataset.om); }
+    var m = t.closest("[data-om]"); if (m) { ev.stopPropagation(); var id = m.dataset.om, e = S.of[id]; if (!e) return; if (e.state === "run" || e.state === "queue") return Off.cancel(id); return Off.remove(id); }
   });
   render();
 };
@@ -277,4 +277,17 @@ header .header-player.on{display:flex}
 .download-empty-icon{width:52px;height:52px;border-radius:17px;background:#ffffff0b;color:#8585a6;display:grid;place-items:center}
 .download-empty-icon svg{width:25px;height:25px}
 </style>
+>>>>>>> REPLACE
+
+ 
+=== PATCH: app/src/main/assets/pulse-offline.js ===
+<<<<<<< FIND
+var cur = "all", page = null;
+=======
+var cur = "music", page = null;
+>>>>>>> REPLACE
+<<<<<<< FIND
+  return '<div class="download-row"><div class="download-thumb">' + W.imgTag(W.up(th)) + '</div><div class="download-info"><b>' + esc(e.title) + '</b><small>' + cat + (e.sub ? " · " + esc(e.sub) : "") + '</small>' + sub + '<div class="download-progress" data-pr="' + e.id + '"><i style="width:' + pct + '%"></i></div></div><button class="download-cancel" data-om="' + e.id + '" aria-label="Anulează descărcarea">' + svg(I.x) + '</button></div>';
+=======
+  return '<div class="download-row"><div class="download-thumb">' + W.imgTag(W.up(th)) + '</div><div class="download-info"><b>' + esc(e.title) + '</b><small>' + cat + (e.sub ? " · " + esc(e.sub) : "") + '</small>' + sub + '<div class="download-progress" data-pr="' + e.id + '"><i style="width:' + pct + '%"></i></div></div><button class="download-cancel" data-om="' + e.id + '" aria-label="' + (e.state === "err" ? "Elimină descărcarea" : "Anulează descărcarea") + '">' + svg(e.state === "err" ? I.trash : I.x) + '</button></div>';
 >>>>>>> REPLACE
