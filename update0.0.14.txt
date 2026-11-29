@@ -1,0 +1,39 @@
+# Experiment Update 0.0.14 — Search suggestions dropdown + real submitted results
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  if (searchResults) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+=======
+  if (searchResults) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq); return; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if (W.tab === "music") { if (!q) return Music.suggestInto(el, ""); if (q.length < 3 || quiet) { return Music.suggestInto(el, q); } Music.remember(q); return Music.searchInto(el, q); }
+=======
+  if (W.tab === "music") { if (!q && !searchResults) return Music.suggestInto(el, ""); if (!searchResults && (q.length < 3 || quiet)) { return Music.suggestInto(el, q); } Music.remember(q); return Music.searchInto(el, q); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if ((b = t.closest("[data-sg]")) && W.tab !== "music") return App.runSearch(b.dataset.sg);
+=======
+  if ((b = t.closest("[data-sg]"))) return App.submitSearch(b.dataset.sg);
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+  if ((el = t.closest("[data-sg]"))) { if (W.App) App.runSearch(el.dataset.sg); return; }
+=======
+  if ((el = t.closest("[data-sg]"))) { if (W.App && App.submitSearch) App.submitSearch(el.dataset.sg); return; }
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+#searchLayer{position:fixed;inset:calc(var(--hd) + var(--st)) 0 0;z-index:90;overflow:visible;pointer-events:none}
+#searchLayer .searchShade{position:absolute;inset:0;background:transparent;backdrop-filter:none;pointer-events:auto}
+#searchLayer .searchPanel{position:absolute;top:0;left:0;right:0;max-height:calc(100vh - var(--hd) - var(--st));overflow-y:auto;overscroll-behavior:contain;background:transparent;padding:0 0 calc(var(--nv) + var(--sb) + 24px);pointer-events:none;animation:searchIn .14s ease-out}
+#searchLayer #sres{min-height:0;padding:8px 0 18px;pointer-events:auto}
+#searchLayer #sres:empty{display:none}
+=======
+#searchLayer{position:fixed;inset:calc(var(--hd) + var(--st)) 0 0;z-index:90;overflow:visible;pointer-events:none}
+#searchLayer .searchShade{position:absolute;inset:0;background:transparent;backdrop-filter:none;pointer-events:auto}
+#searchLayer .searchPanel{position:absolute;top:0;left:10px;right:10px;max-height:min(48vh,420px);overflow-y:auto;overscroll-behavior:contain;background:var(--s1);border:1px solid #ffffff12;border-top:0;border-radius:0 0 18px 18px;box-shadow:0 14px 28px #0007;padding:0 0 8px;pointer-events:auto;animation:searchIn .14s ease-out}
+#searchLayer #sres{min-height:0;padding:4px 0 8px;pointer-events:auto}
+#searchLayer #sres:empty{display:none}
+#searchLayer .sg button{padding:10px 14px;min-height:44px}
+>>>>>>> REPLACE
