@@ -226,3 +226,55 @@ Off.open = function () {
   render();
 };
 >>>>>>> REPLACE
+
+
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+@media(max-width:360px){.radio-grid{grid-template-columns:1fr}}
+</style>
+=======
+@media(max-width:360px){.radio-grid{grid-template-columns:1fr}}
+/* Persistent compact player in the global header */
+header .header-player{display:none;align-items:center;gap:6px;flex:0 0 116px;min-width:0;height:40px;padding:4px 5px;border:1px solid #ffffff14;border-radius:13px;background:linear-gradient(120deg,#25243a,#171724);text-align:left;overflow:hidden}
+header .header-player.on{display:flex}
+.hm-art{width:31px;height:31px;flex:none;border-radius:8px;overflow:hidden;background:var(--s3);position:relative}
+.hm-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hm-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.hm-copy b{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-copy small{font-size:9px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-play{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111}
+.hm-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
+#mini{display:none!important}
+@media(max-width:390px){header .header-player{flex-basis:94px;gap:4px;padding:4px}.hm-art{width:27px;height:27px}.hm-copy b{font-size:9.5px}.hm-copy small{font-size:8px}}
+/* Minimal active-downloads screen */
+.downloads-page{background:radial-gradient(ellipse at 50% -10%,#282044 0,#0a0a10 48%)}
+.downloads-head{padding:calc(var(--st) + 72px) 20px 14px}
+.downloads-head h1{font-size:29px;letter-spacing:-.7px;margin:0;font-weight:850}
+.downloads-head p{margin:5px 0 0;color:var(--mu);font-size:13px}
+.download-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:8px 16px 18px}
+.download-tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;padding:11px 5px;border:1px solid #ffffff12;border-radius:15px;background:#151522;color:#a6a6c1;transition:background .16s,border-color .16s,transform .16s}
+.download-tab span{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#ffffff0b}
+.download-tab svg{width:20px;height:20px}
+.download-tab b{font-size:10.5px;font-weight:750;white-space:nowrap}
+.download-tab.active{color:#fff;border-color:#8574ff88;background:linear-gradient(145deg,#6658df44,#4288ee22);box-shadow:0 5px 18px #6658df18}
+.download-tab.active span{background:linear-gradient(135deg,#7659ed,#478bed)}
+.download-summary{padding:4px 18px 10px;color:var(--mu);font-size:12px;font-weight:650}
+.download-row{display:flex;align-items:center;gap:11px;padding:12px 16px;margin:0 12px 8px;border:1px solid #ffffff0d;border-radius:15px;background:linear-gradient(145deg,#171724,#11111a)}
+.download-thumb{width:48px;height:48px;flex:none;border-radius:10px;overflow:hidden;background:#252536;position:relative}
+.download-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.download-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.download-info>b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.download-info>small{font-size:10.5px;color:var(--mu)}
+.download-info>span{font-size:10.5px;color:#c7c7dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.download-progress{height:4px;margin-top:5px;border-radius:5px;background:#ffffff18;overflow:hidden}
+.download-progress i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#7659ed,#478bed);transition:width .2s}
+.download-cancel{width:31px;height:31px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff0b;color:#a6a6bd}
+.download-cancel svg{width:16px;height:16px}
+.dl-error{color:#ff8795!important}
+.downloads-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 36px;color:var(--mu)}
+.downloads-empty b{font-size:15px;color:var(--tx);margin-top:12px}
+.downloads-empty p{font-size:12.5px;line-height:1.55;margin:5px 0}
+.download-empty-icon{width:52px;height:52px;border-radius:17px;background:#ffffff0b;color:#8585a6;display:grid;place-items:center}
+.download-empty-icon svg{width:25px;height:25px}
+</style>
+>>>>>>> REPLACE
