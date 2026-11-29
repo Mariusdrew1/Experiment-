@@ -1,0 +1,217 @@
+# Pulse Update 0.0.7 — clean online/local split, Local Media hub, Watch Later, section navigation
+# Local Media: manual hamburger access and automatic validated-offline entry. Section-specific folders.
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+function feed(type, genre, page) {
+  var k = type + "|" + genre + "|" + page; if (feedMemo.has(k)) return feedMemo.get(k);
+  var p = Eng.feed(type, genre, page).then(function (r) {
+    var loc = localItems().filter(function (i) { return typeMatch(i, type) && (!genre || i.genres.indexOf(genre) >= 0); });
+    return Eng.merge([loc, r]);
+  }); p.catch(function () { feedMemo.delete(k); }); feedMemo.set(k, p); return p;
+}
+=======
+function feed(type, genre, page) { var k = type + "|" + genre + "|" + page; if (feedMemo.has(k) && !feedMemo.get(k).expired) return feedMemo.get(k); var p = Eng.feed(type, genre, page); p.catch(function () { feedMemo.delete(k); }); feedMemo.set(k, p); return p;}
+>>>>>>> REPLACE
+<<<<<<< FIND
+var h = '<div class="offb">Fără internet · vezi ce ai descărcat sau din dispozitiv</div>';
+=======
+var h = "";
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var dl = Object.keys(S.of).map(function (k) { return S.of[k]; }).filter(function (e) { return e.cat !== "music" && e.state === "done" && e.item; });
+  if (dl.length) { var seen = {}, dli = []; dl.forEach(function (e) { if (!seen[e.item.key]) { seen[e.item.key] = 1; dli.push(Object.assign({ genres: [], refs: [] }, e.item)); } }); h += '<div class="tt">Descărcate <small>offline</small></div>' + rail(dli); }
+  var loc = localItems().filter(function (i) { return typeMatch(i, stype); });
+  if (loc.length) h += '<div class="tt">Din dispozitiv <small>' + loc.length + "</small></div>" + rail(Eng.merge([loc]).slice(0, 30));
+  else if (!S.folder && N && N.pick) h += '<div class="tt">Din dispozitiv</div><div class="sec"><button class="btn g" data-pickf>' + svg(I.folder) + 'Adaugă folderul cu filme</button></div>';
+
+=======
+
+>>>>>>> REPLACE
+<<<<<<< FIND
+var nq = W.nrm(q), loc = Eng.merge([localItems().filter(function (i) { return W.nrm(i.title).indexOf(nq) >= 0; })]);
+=======
+var nq = W.nrm(q);
+>>>>>>> REPLACE
+<<<<<<< FIND
+var all = Eng.merge([loc, list]).filter(function (i) { return typeMatch(i, stype === "all" ? "all" : stype); });
+=======
+var all = Eng.merge([list]).filter(function (i) { return typeMatch(i, stype === "all" ? "all" : stype); });
+>>>>>>> REPLACE
+<<<<<<< FIND
+var sq = "", sopen = false, stype = "all", sgenre = "";
+=======
+var sq = "", sopen = false, stype = "all", sgenre = "", movieNav = "home", musicNav = "home"; S.wl = Array.isArray(S.wl) ? S.wl : [];
+>>>>>>> REPLACE
+<<<<<<< FIND
+function renderMain() {
+=======
+function watchLaterHtml() { var list = S.wl || []; return '<div class="tt" style="margin-top:12px">Watch Later <small>' + list.length + '</small></div>' + (list.length ? '<div class="grid" style="--cols:' + (S.st.cols || 3) + '">' + list.map(card).join("") + '</div>' : '<div class="empty"><b>Watch Later este goală</b>Adaugă filme din Detalii folosind iconița ceas.</div>'); }
+function renderMain() {
+>>>>>>> REPLACE
+<<<<<<< FIND
+if (W.tab === "movies") { mn.innerHTML = moviesHtml(); moviesMount(); }
+  else if (W.tab === "music") { mn.innerHTML = Music.html(); Music.mount(); }
+=======
+if (W.tab === "movies") { if (movieNav === "watchlater") mn.innerHTML = watchLaterHtml(); else { mn.innerHTML = moviesHtml(); moviesMount(); } }
+  else if (W.tab === "music") { mn.innerHTML = musicNav === "fav" && Music.favoritesHtml ? Music.favoritesHtml() : Music.html(); Music.mount(); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+W.tab = t; S.tab = t; W.sv(); sopen = false; sq = "";
+=======
+W.tab = t; S.tab = t; movieNav = "home"; musicNav = "home"; W.sv(); sopen = false; sq = "";
+>>>>>>> REPLACE
+<<<<<<< FIND
+var pr = prog(it), isMovie = it.type === "movie", offm = isMovie ? offOf(it) : null, h0 = lastEp(), fav = !!S.fv[it.key];
+=======
+var pr = prog(it), isMovie = it.type === "movie", offm = isMovie ? offOf(it) : null, h0 = lastEp(), fav = !!S.fv[it.key], wl = (S.wl || []).some(function (x) { return x.key === it.key; });
+>>>>>>> REPLACE
+<<<<<<< FIND
+pg.innerHTML = '<div class="top"><button class="rb" data-x>' + svg(I.back) + '</button><button class="rb" data-fv>' + svg(I.heart).replace("<svg ", "<svg " + (fav ? 'style="fill:#ff3d57;stroke:#ff3d57" ' : "")) + "</button></div>" +
+=======
+pg.innerHTML = '<div class="top"><button class="rb" data-x>' + svg(I.back) + '</button><button class="rb" data-fv aria-label="Favorite">' + svg(I.heart).replace("<svg ", "<svg " + (fav ? 'style="fill:#ff3d57;stroke:#ff3d57" ' : "")) + '</button><button class="rb" data-wl aria-label="Watch Later" style="' + (wl ? 'color:var(--ac)' : '') + '">' + svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') + '</button></div>' +
+>>>>>>> REPLACE
+<<<<<<< FIND
+if (t.closest("[data-fv]")) { if (S.fv[it.key]) delete S.fv[it.key]; else S.fv[it.key] = slim(it); W.sv(); W.vib(); return draw(); }
+=======
+if (t.closest("[data-wl]")) { S.wl = S.wl || []; var wi = S.wl.findIndex(function (x) { return x.key === it.key; }); if (wi >= 0) S.wl.splice(wi, 1); else S.wl.unshift(slim(it)); W.sv(); W.toast(wi >= 0 ? "Eliminat din Watch Later" : "Adăugat la Watch Later"); return draw(); }
+    if (t.closest("[data-fv]")) { if (S.fv[it.key]) delete S.fv[it.key]; else S.fv[it.key] = slim(it); W.sv(); W.vib(); return draw(); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+function contextNav() {
+ var n = document.getElementById("contextNav"); if (!n) return;
+ if (W.tab === "reader") { n.style.display = "none"; n.innerHTML = ""; return; }
+ n.style.display = "";
+ var items = W.tab === "music" ? [["mhome","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["mdiscover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["mlibrary","Bibliotecă",'<path d="M4 5h16v15H4zM8 8h8M8 11h8M8 14h5"/>'],["mfav","Favorite",'<path d="M20.5 8.5c0 4.5-8.5 10-8.5 10s-8.5-5.5-8.5-10a4.5 4.5 0 0 1 8.5-1.6 4.5 4.5 0 0 1 8.5 1.6z"/>']] : [["home","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["discover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["library","Bibliotecă",'<path d="M4 5h16v15H4zM8 8h8M8 11h8M8 14h5"/>'],["list","Lista mea",'<path d="M5 6h2M10 6h9M5 12h2M10 12h9M5 18h2M10 18h9"/>']];
+ n.innerHTML = items.map(function(x){return '<button data-pn="'+x[0]+'" aria-label="'+x[1]+'"><svg viewBox="0 0 24 24" class="ico"><'+x[2]+'</svg><span>'+x[1]+'</span></button>';}).join("");
+}
+=======
+function contextNav() { var n = document.getElementById("contextNav"); if (!n) return; if (W.tab === "reader") { n.style.display = "none"; n.innerHTML = ""; return; } n.style.display = ""; var active = W.tab === "music" ? musicNav : movieNav; var items = W.tab === "music" ? [["mhome","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["mdiscover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["mfav","Favorite",'<path d="M20.5 8.5c0 4.5-8.5 10-8.5 10s-8.5-5.5-8.5-10a4.5 4.5 0 0 1 8.5-1.6 4.5 4.5 0 0 1 8.5 1.6z"/>']] : [["home","Acasă",'<path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-6h6v6"/>'],["discover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],["watchlater","Watch Later",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']]; n.innerHTML = items.map(function(x){return '<button class="'+(active===x[0]?'on':'')+'" data-pn="'+x[0]+'" aria-label="'+x[1]+'"><svg viewBox="0 0 24 24" class="ico"><'+x[2]+'</svg><span>'+x[1]+'</span></button>';}).join("");}
+>>>>>>> REPLACE
+<<<<<<< FIND
+function contextAction(k) {
+ if(W.tab==="music") {
+  if(k==="mhome"){var b=document.querySelector('[data-msub="home"]');if(b)b.click();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mlibrary"){var b=document.querySelector('[data-msub="lib"]');if(b)b.click();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mdiscover"){var m=document.querySelector("[data-mood]");if(m)navScroll("mood");else window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="mfav"){var b=document.querySelector('[data-mall="fav"]');if(b)b.click();else W.toast("Favoritele sunt disponibile din biblioteca Music.");return;}
+  return;
+ }
+ if(k==="home"){stype="all";sgenre="";renderMain();window.scrollTo({top:0,behavior:"smooth"});return;}
+ if(k==="discover"){navScroll("populare");return;}
+ if(k==="library"){navScroll("descărcate");if(!document.querySelector('.tt')||!Array.prototype.some.call(document.querySelectorAll(".tt"),function(x){return /descărcate|dispozitiv/i.test(x.textContent)}))navScroll("din dispozitiv");return;}
+ if(k==="list"){navScroll("continuă vizionarea");return;}
+}
+=======
+function contextAction(k) { if (W.tab === "music") { if (k === "mhome") { musicNav="home";contextNav();renderMain();window.scrollTo(0,0);return; } if (k === "mdiscover") { musicNav="home";contextNav();renderMain();var m=document.querySelector("[data-mood]");if(m)m.scrollIntoView({behavior:"smooth",block:"center"});return; } if (k === "mfav") { musicNav="fav";contextNav();renderMain();window.scrollTo(0,0);return; } return; } if (k==="home") { movieNav="home";stype="all";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; } if (k==="discover") { movieNav="home";contextNav();renderMain();navScroll("populare");return; } if (k==="watchlater") { movieNav="watchlater";contextNav();renderMain();window.scrollTo(0,0);return; }}
+>>>>>>> REPLACE
+<<<<<<< FIND
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="movies" aria-label="Movie Center">' + svg(I.film) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
+=======
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="music" aria-label="Music">' + svg(I.music) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
+>>>>>>> REPLACE
+<<<<<<< FIND
+if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu();
+=======
+if (h === "logo") return setTab("movies"); if (h === "dl") return Off.open(); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu();
+>>>>>>> REPLACE
+<<<<<<< FIND
+if (W.tab !== "music") { setTab("music"); return true; }
+=======
+if (W.tab !== "movies") { setTab("movies"); return true; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+App.menu = function () {
+=======
+var localMediaPage=null,localMediaAuto=false,localMediaTab="movies";
+function localMediaContent(){if(localMediaTab==="movies"){var list=localItems();return '<div class="tt">Filme și seriale locale <small>'+list.length+'</small></div><div class="sec"><button class="btn g" data-pickf>'+svg(I.folder)+(S.folder?'Rescanează folderul':'Adaugă folderul cu filme')+'</button></div>'+(list.length?'<div class="grid" style="--cols:'+(S.st.cols||3)+'">'+list.map(card).join("")+'</div>':'<div class="empty"><b>Adaugă sursa locală</b>Selectează folderul cu filme și seriale.</div>');}if(localMediaTab==="music")return Music.localHtml?Music.localHtml():'<div class="empty"><b>Muzică locală</b>Selector indisponibil.</div>';return Reader.html();}
+function localMediaRender(){if(!localMediaPage)return;var tabs=[["movies","Filme"],["music","Muzică"],["reader","Cărți"]];localMediaPage.innerHTML='<div class="top"><button class="rb" data-lm-close aria-label="Înapoi">'+svg(I.back)+'</button><div style="flex:1;font-weight:800;font-size:19px">Local Media</div><span style="font-size:11px;color:var(--mu)">LOCAL</span></div><div style="padding:calc(var(--st) + 66px) 14px 8px"><div class="chips">'+tabs.map(function(t){return '<button class="chip'+(localMediaTab===t[0]?' on':'')+'" data-lm-tab="'+t[0]+'">'+t[1]+'</button>';}).join("")+'</div><div id="lm-content" style="padding-bottom:90px">'+localMediaContent()+'</div></div>';if(localMediaTab==="music"&&Music.mount)Music.mount();if(localMediaTab==="reader"&&Reader.mount)Reader.mount();}
+function localMediaClose(){if(!localMediaPage)return;if(localMediaAuto&&!Net.online()){W.toast("Local Media rămâne activ până revine internetul");return;}var p=localMediaPage;localMediaPage=null;localMediaAuto=false;X.dropLayer("localmedia");p.classList.add("out");setTimeout(function(){p.remove();},200);}
+App.localMedia=function(automatic){if(localMediaPage){if(automatic)localMediaAuto=true;localMediaRender();return;}localMediaAuto=!!automatic;localMediaTab=W.tab==="music"?"music":W.tab==="reader"?"reader":"movies";localMediaPage=document.createElement("div");localMediaPage.className="pg";document.body.appendChild(localMediaPage);X.pushLayer("localmedia",localMediaClose);localMediaRender();if(localMediaTab==="movies"&&S.folder)App.rescan(true);};
+App.localRefresh=function(){localMediaRender();};
+App.menu = function () {
+>>>>>>> REPLACE
+<<<<<<< FIND
+'<button class="pd-item" data-pd="off">' + ico("dl") + 'Offline & descărcări</button>' +
+=======
+'<button class="pd-item" data-pd="local">' + ico("folder") + 'Local Media</button>' +
+>>>>>>> REPLACE
+<<<<<<< FIND
+close();if(k==="off")Off.open();else if(k==="settings"||k==="about")App.go(k);else setTab(k);
+=======
+close();if(k==="local")App.localMedia(false);else if(k==="off")Off.open();else if(k==="settings"||k==="about")App.go(k);else setTab(k);
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var t = e.target, b;
+  if ((b = t.closest("nav button"))) { return contextAction(b.dataset.pn); }
+=======
+  var t = e.target, b;
+  if ((b = t.closest("[data-lm-close]"))) { localMediaClose(); return; }
+  if ((b = t.closest("[data-lm-tab]"))) { localMediaTab = b.dataset.lmTab; localMediaRender(); return; }
+  if ((b = t.closest("nav button"))) { return contextAction(b.dataset.pn); }
+>>>>>>> REPLACE
+<<<<<<< FIND
+App.onNet = function () { if (!sopen && (W.tab === "movies" || W.tab === "music")) renderMain(); };
+=======
+App.onNet = function () { if (!sopen && (W.tab === "movies" || W.tab === "music")) renderMain(); };
+var _pulseNet=App.onNet;App.onNet=function(){if(_pulseNet)_pulseNet();if(Net.online()){if(localMediaAuto&&localMediaPage)localMediaClose();}else App.localMedia(true);};setInterval(function(){if(!Net.online()&&!localMediaPage)App.localMedia(true);else if(Net.online()&&localMediaAuto&&localMediaPage)localMediaClose();},6000);
+>>>>>>> REPLACE
+<<<<<<< FIND
+W.__app = 1; shell(); renderMain();
+=======
+W.__app = 1; shell(); renderMain(); if(!Net.online())setTimeout(function(){App.localMedia(true);},350);
+>>>>>>> REPLACE
+<<<<<<< FIND
+S.lc = Object.keys(map).map(function (k) { return map[k]; }); W.sv(); enrichLocal(); if (W.tab === "movies" && !sopen) renderMain(); if (S.lc.length) W.toast(S.lc.length + " titluri locale");
+=======
+S.lc = Object.keys(map).map(function (k) { return map[k]; }); W.sv(); enrichLocal(); if (W.tab === "movies" && !sopen) renderMain(); if(App.localRefresh)App.localRefresh(); if (S.lc.length) W.toast(S.lc.length + " titluri locale");
+>>>>>>> REPLACE
+<<<<<<< FIND
+W.onFolder = function (n) { S.folder = n || "folder"; W.sv(); App.rescan(true); };
+=======
+App.localItems=localItems;W.onFolder=function(n){S.folder=n||"folder";W.sv();App.rescan(true);if(App.localRefresh)App.localRefresh();};
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+  var dl = Object.keys(S.of).map(function (k) { return S.of[k]; }).filter(function (e) { return e.cat === "music" && e.state === "done"; });
+  if (dl.length) { var tr = dl.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 20).map(function (x) { return { id: x.tr.id || x.id, src: "off", u: "file://" + x.path, t: x.title, a: x.sub, i: x.pf ? "file://" + x.pf : x.poster, d: x.dur, off: x.id }; }); var r2 = reg(tr);
+    h += '<div class="tt">Descărcate <small>offline</small></div><div class="rail">' + tr.map(function (t, i) { return tile(t, r2, i); }).join("") + "</div>"; }
+  if (LOC.length) { var lt = LOC.slice(0, 20), r3 = reg(LOC); h += '<div class="tt">Din dispozitiv</div><div class="rail">' + lt.map(function (t, i) { return tile(t, r3, i); }).join("") + "</div>"; }
+
+=======
+
+>>>>>>> REPLACE
+<<<<<<< FIND
+Music.html = function () {
+  var h = '<div class="offb">Fără internet · poți asculta ce ai descărcat sau din dispozitiv</div>';
+  h += '<div class="chips" style="padding-top:10px">' + [["home", "Acasă"], ["lib", "Biblioteca ta"]].map(function (c) { return '<button class="chip' + (sub === c[0] ? " on" : "") + '" data-msub="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>";
+  return h + (sub === "lib" ? libHtml() : homeHtml());
+};
+=======
+Music.html=function(){return homeHtml();};Music.localHtml=function(){var h='<div class="tt" style="margin-top:12px">Folder de muzică</div><div class="sec"><button class="btn g" data-mscan>'+(N&&N.musicFolder&&N.musicFolder()?'Rescanează folderul':'Adaugă folderul cu muzică')+'</button></div>';if(scanning)h+='<div class="empty"><b>Se scanează folderul…</b>Te rog așteaptă.</div>';else if(LOC.length){var rid=reg(LOC);h+='<div class="tt">Piese locale <small>'+LOC.length+'</small></div>'+LOC.map(function(t,i){return li(t,rid,i,false);}).join("");}else h+='<div class="empty"><b>Adaugă sursa locală</b>Selectează folderul cu muzică.</div>';return h;};Music.localEnsure=function(){if(!LOC.length&&!scanning&&N&&N.musicFolder&&N.musicFolder()){N.musicScan();return true;}return false;};Music.favoritesHtml=function(){return listPage("Favorite","Muzică","",M.fav);};
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var recent = M.hs.slice(0, 8);
+  if (recent.length) { var rid = reg(M.hs.slice(0, 40)); h += '<div class="qgrid">' + recent.map(function (t, i) { return '<button class="qi" data-mt="' + rid + ":" + i + '"><div class="th">' + cover(t) + "</div><b>" + esc(t.t) + "</b></button>"; }).join("") + "</div>"; }
+=======
+
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/java/ro/lingurar/pulse/MainActivity.kt ===
+<<<<<<< FIND
+    inner class Bridge {
+        @JavascriptInterface fun paste(): String = try {
+=======
+    inner class Bridge {
+        @JavascriptInterface fun hasInternet(): Boolean { return try { val cm=getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager; if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.M){val network=cm.activeNetwork?:return false;val caps=cm.getNetworkCapabilities(network)?:return false;caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)&&caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)}else{@Suppress("DEPRECATION") cm.activeNetworkInfo?.isConnected==true} } catch(_:Exception){false} }
+        @JavascriptInterface fun paste(): String = try {
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-base.js ===
+<<<<<<< FIND
+online: function () { return navigator.onLine !== false; },
+=======
+online: function () { try { if (N && N.hasInternet) return !!N.hasInternet(); } catch (e) {} return navigator.onLine !== false; },
+>>>>>>> REPLACE
+
