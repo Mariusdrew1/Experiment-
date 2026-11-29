@@ -115,7 +115,7 @@ function mini() {
   var sig = t.id + "|" + playing;
   if (m.__sig !== sig) {
     m.__sig = sig;
-    m.innerHTML = '<span class="hm-art">' + cover(t) + '</span><span class="hm-copy"><b>' + esc(t.t) + '</b><small>' + esc(t.a || "Se redă acum") + '</small></span><button class="hm-play" type="button" data-mx="toggle" aria-label="' + (playing ? "Pauză" : "Redă") + '">' + svg(playing ? I.pause : I.play) + '</button>';
+    m.innerHTML = '<span class="hm-art">' + cover(t) + '</span><span class="hm-copy"><b>' + esc(t.t) + '</b><small>' + esc(t.a || "Se redă acum") + '</small></span><span class="hm-state" aria-hidden="true">' + svg(playing ? I.pause : I.play) + '</span>';
   }
 }
 >>>>>>> REPLACE
@@ -242,8 +242,8 @@ header .header-player.on{display:flex}
 .hm-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
 .hm-copy b{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-copy small{font-size:9px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hm-play{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111}
-.hm-play svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.hm-state{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;color:#111}
+.hm-state svg{width:13px;height:13px;fill:currentColor;stroke:none}
 #mini{display:none!important}
 @media(max-width:390px){header .header-player{flex-basis:94px;gap:4px;padding:4px}.hm-art{width:27px;height:27px}.hm-copy b{font-size:9.5px}.hm-copy small{font-size:8px}}
 /* Minimal active-downloads screen */
