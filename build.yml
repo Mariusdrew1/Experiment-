@@ -1,0 +1,263 @@
+name: Build APK
+# Citește Pulse.txt (sursa completă) + toate fișierele update*.txt, le aplică în ordine,
+# construiește APK-ul și scoate la final sursa completă actualizată (Pulse.txt) ca artefact.
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      commit_back:
+        description: "Salvează automat Pulse.txt actualizat în repo și șterge update-urile integrate"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Extrage Pulse.txt și aplică update-urile
+        id: apply
+        shell: bash
+        run: |
+          cat > .pulsepack.py <<'PYEOF'
+          #!/usr/bin/env python3
+          """Pulse snapshot / update tool.
+          Formate (identice pentru Pulse.txt și update*.txt):
+            === FILE: cale ===      conținut text complet (creează sau înlocuiește)
+            === BINARY: cale ===    conținut base64 (creează sau înlocuiește)
+            === DELETE: cale ===    șterge fișierul
+            === PATCH: cale ===     unul sau mai multe blocuri:
+                  <<<<<<< FIND
+                  text existent
+                  =======
+                  text nou
+                  >>>>>>> REPLACE
+          Comenzi:
+            extract  <snapshot.txt> <dir>            scrie fișierele pe disc
+            apply    <dir> <update.txt> [...]        aplică update-uri (idempotent) peste un director
+            pack     <dir> <out.txt> [--order f.txt] creează snapshot complet dintr-un director
+          """
+          import sys, os, re, base64
+
+          HDR = re.compile(r'^=== (FILE|BINARY|DELETE|PATCH): (.+?) ===[ \t]*$')
+          SKIP_DIRS = {'.git', 'build', '.gradle', '.idea', 'node_modules', '__pycache__'}
+
+          def parse(text):
+              """-> listă de (op, path, body)"""
+              ops, cur = [], None
+              for line in text.replace('\r\n', '\n').split('\n'):
+                  m = HDR.match(line)
+                  if m:
+                      if cur: ops.append(cur)
+                      cur = [m.group(1), m.group(2).strip(), []]
+                  elif cur is not None:
+                      cur[2].append(line)
+              if cur: ops.append(cur)
+              out = []
+              for op, path, body in ops:
+                  while body and body[-1] == '': body.pop()
+                  out.append((op, path, '\n'.join(body)))
+              return out
+
+          def safe(root, rel):
+              rel = rel.replace('\\', '/').lstrip('/')
+              full = os.path.normpath(os.path.join(root, rel))
+              if not full.startswith(os.path.normpath(root) + os.sep): raise SystemExit('Cale nepermisă: ' + rel)
+              return full
+
+          def write(root, rel, data, binary=False):
+              p = safe(root, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+              if binary: open(p, 'wb').write(base64.b64decode(data))
+              else: open(p, 'w', encoding='utf-8', newline='\n').write(data + '\n')
+
+          def patch_blocks(body):
+              blocks, cur, mode = [], None, 0
+              for line in body.split('\n'):
+                  if line.startswith('<<<<<<< FIND'): cur = ([], []); mode = 1
+                  elif line == '=======' and mode == 1: mode = 2
+                  elif line.startswith('>>>>>>> REPLACE') and mode == 2: blocks.append(('\n'.join(cur[0]), '\n'.join(cur[1]))); cur = None; mode = 0
+                  elif mode == 1: cur[0].append(line)
+                  elif mode == 2: cur[1].append(line)
+              return blocks
+
+          def apply_ops(root, ops, label=''):
+              log, errors = [], []
+              for op, path, body in ops:
+                  if op == 'FILE': write(root, path, body); log.append('  + ' + path)
+                  elif op == 'BINARY': write(root, path, body.replace('\n', ''), True); log.append('  + ' + path + ' (binar)')
+                  elif op == 'DELETE':
+                      p = safe(root, path)
+                      if os.path.exists(p): os.remove(p); log.append('  - ' + path)
+                      else: log.append('  . ' + path + ' (deja șters)')
+                  elif op == 'PATCH':
+                      p = safe(root, path)
+                      if not os.path.exists(p): errors.append('PATCH: fișier lipsă ' + path); continue
+                      txt = open(p, encoding='utf-8').read(); n = 0
+                      for find, rep in patch_blocks(body):
+                          if rep and rep in txt and rep != find: log.append('  = %s: modificare deja aplicată' % path)
+                          elif find in txt:
+                              if txt.count(find) > 1: errors.append('PATCH ambiguu în %s (apare de %d ori): %r' % (path, txt.count(find), find[:70])); continue
+                              txt = txt.replace(find, rep, 1); n += 1
+                          else: errors.append('PATCH: textul de înlocuit nu a fost găsit în %s: %r' % (path, find[:90]))
+                      open(p, 'w', encoding='utf-8', newline='\n').write(txt); log.append('  ~ %s (%d modificări)' % (path, n))
+              return log, errors
+
+          def walk(root):
+              files = []
+              for d, ds, fs in os.walk(root):
+                  ds[:] = sorted(x for x in ds if x not in SKIP_DIRS)
+                  for f in sorted(fs): files.append(os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/'))
+              return files
+
+          def is_text(p):
+              try: open(p, encoding='utf-8').read(); return True
+              except Exception: return False
+
+          def pack(root, out, order=None):
+              files = [f for f in walk(root) if f != '.pulse_order']; pos = {f: i for i, f in enumerate(order or [])}
+              files.sort(key=lambda f: (pos.get(f, 10**6), f))
+              parts = []
+              for f in files:
+                  p = os.path.join(root, f)
+                  if f.startswith('Pulse') and f.endswith('.txt') and '/' not in f: continue
+                  if re.match(r'^update[\w.\-]*\.txt$', f): continue
+                  if is_text(p):
+                      t = open(p, encoding='utf-8').read().replace('\r\n', '\n').rstrip('\n')
+                      parts.append('=== FILE: %s ===\n%s\n' % (f, t))
+                  else:
+                      parts.append('=== BINARY: %s ===\n%s\n' % (f, base64.b64encode(open(p, 'rb').read()).decode()))
+              open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(parts))
+              return len(files)
+
+          def vkey(name):
+              return [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', name)]
+
+          if __name__ == '__main__':
+              a = sys.argv[1:]
+              if not a: print(__doc__); sys.exit(1)
+              if a[0] == 'extract':
+                  ops = parse(open(a[1], encoding='utf-8').read()); os.makedirs(a[2], exist_ok=True)
+                  log, err = apply_ops(a[2], [o for o in ops if o[0] in ('FILE', 'BINARY')]); print('Extrase %d fișiere' % len(log))
+                  order = [o[1] for o in ops if o[0] in ('FILE', 'BINARY')]; open(os.path.join(a[2], '.pulse_order'), 'w').write('\n'.join(order))
+              elif a[0] == 'apply':
+                  bad = 0; mark = os.path.join(a[1], '.pulse_applied')
+                  done = open(mark).read().split() if os.path.exists(mark) else []
+                  for u in a[2:]:
+                      nm = os.path.basename(u)
+                      if nm in done: print('Sar peste', nm, '(deja integrat în Pulse.txt)'); continue
+                      print('Aplic', nm); log, err = apply_ops(a[1], parse(open(u, encoding='utf-8').read())); print('\n'.join(log))
+                      for e in err: print('::error::' + e); bad += 1
+                      if not err: done.append(nm)
+                  open(mark, 'w').write('\n'.join(done) + ('\n' if done else ''))
+                  sys.exit(1 if bad else 0)
+              elif a[0] == 'pack':
+                  order = None
+                  o = os.path.join(a[1], '.pulse_order')
+                  if os.path.exists(o): order = open(o).read().split('\n')
+                  print('Împachetate', pack(a[1], a[2], order), 'fișiere')
+          PYEOF
+          test -f Pulse.txt || { echo "::error::Lipsește Pulse.txt în rădăcina repo-ului"; exit 1; }
+          rm -rf CinemmaPocket
+          python3 .pulsepack.py extract Pulse.txt CinemmaPocket
+          shopt -s nullglob
+          UPDATES=$(ls update*.txt 2>/dev/null | sort -V | tr '\n' ' ')
+          if [ -n "$UPDATES" ]; then
+            echo "Update-uri găsite: $UPDATES"
+            python3 .pulsepack.py apply CinemmaPocket $UPDATES | tee update-report.txt
+          else
+            echo "Niciun update*.txt – construiesc direct din Pulse.txt" | tee update-report.txt
+          fi
+          mkdir -p out
+          python3 .pulsepack.py pack CinemmaPocket out/Pulse.txt
+          cp update-report.txt out/update-report.txt
+          echo "### Update aplicat" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; tail -n 60 update-report.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validează fișierele
+        shell: bash
+        run: |
+          cd CinemmaPocket/app/src/main/assets
+          fail=0
+          for f in *.js; do node --check "$f" || fail=1; done
+          for f in $(grep -o '"pulse-[a-z0-9]*\.js"' index.html | tr -d '"'); do
+            [ -f "$f" ] || { echo "::error::index.html cere $f, dar fișierul lipsește"; fail=1; }
+          done
+          exit $fail
+
+      - name: Construiește APK (debug)
+        id: gradle
+        shell: bash
+        run: |
+          ok=0
+          # NewPipeExtractor: încercăm mai multe versiuni dacă una nu poate fi descărcată din JitPack
+          for V in v0.26.5 v0.26.4 v0.26.3 v0.26.2 v0.26.1 v0.26.0; do
+            echo "::group::Gradle cu NewPipeExtractor $V"
+            if gradle -p CinemmaPocket assembleDebug -PnpeVersion=$V --stacktrace --no-daemon 2>&1 | tee build.log; then ok=1; echo "::endgroup::"; break; fi
+            echo "::endgroup::"
+            # eroare de compilare (nu de dependență) => nu are sens să reîncercăm
+            if grep -q "^e: " build.log; then break; fi
+            if ! grep -qiE "Could not (resolve|find|get)|NewPipe" build.log; then break; fi
+          done
+          if [ "$ok" != "1" ]; then
+            { echo "### Build eșuat – erorile relevante"; echo '```'; grep -E "^e: |error:|Could not (resolve|find|get)|What went wrong|FAILED" build.log | head -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Experimental-apk
+          path: CinemmaPocket/app/build/outputs/apk/debug/*.apk
+
+      - name: Upload sursa completă (înlocuiește Pulse.txt cu acest fișier)
+        if: always() && steps.apply.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Experimental-source
+          path: |
+            out/Pulse.txt
+            out/update-report.txt
+
+      - name: Upload jurnal build (la eșec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - name: Salvează Pulse.txt în repo (opțional)
+        if: success() && github.event_name == 'workflow_dispatch' && inputs.commit_back
+        continue-on-error: true
+        shell: bash
+        run: |
+          cp out/Pulse.txt Pulse.txt
+          shopt -s nullglob
+          git rm -q --ignore-unmatch update*.txt || true
+          git config user.name "pulse-build"
+          git config user.email "pulse-build@users.noreply.github.com"
+          git add Pulse.txt
+          git commit -m "Pulse.txt actualizat automat [skip ci]" || echo "Nimic de salvat"
+          git push
