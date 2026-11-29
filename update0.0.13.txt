@@ -54,3 +54,21 @@ if (h === "menu") return App.menu();
 =======
 if (h === "menu") return App.menu(); if(h==="searchback"){searchResults=false; sq=""; var qi=document.getElementById("q"); if(qi) qi.value=""; var mb=document.querySelector('[data-h="searchback"]'); if(mb){mb.dataset.h="menu";mb.setAttribute("aria-label","Meniu");mb.innerHTML=svg(I.menu);mb.classList.remove("searchBack");} renderMain();window.scrollTo(0,0);return;}
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+var sq = "", sopen = false, stype = "all", sgenre = "", movieNav = "home", musicNav = "home";
+=======
+var sq = "", sopen = false, searchResults = false, stype = "all", sgenre = "", movieNav = "home", musicNav = "home";
+>>>>>>> REPLACE
+<<<<<<< FIND
+App.tab = function () { return W.tab; };
+=======
+App.submitSearch = function(q) { q=String(q||"").trim(); if(!q) return; sq=q; searchResults=true; sopen=false; var searchEl=document.getElementById("srch"); if(searchEl) searchEl.classList.remove("open"); var qInput=document.getElementById("q"); if(qInput) qInput.blur(); var layer=document.getElementById("searchLayer"); if(layer) layer.remove(); if(window.__pulseSearchOutside){document.removeEventListener("pointerdown",window.__pulseSearchOutside,true);window.__pulseSearchOutside=null;} var menuBtn=document.querySelector('[data-h="menu"]'); if(menuBtn){menuBtn.dataset.h="searchback";menuBtn.setAttribute("aria-label","Înapoi");menuBtn.innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>';menuBtn.classList.add("searchBack");} renderMain(); window.scrollTo(0,0); };
+App.tab = function () { return W.tab; };
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if ((b = t.closest("[data-h]"))) { var h = b.dataset.h; if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
+=======
+  if ((b = t.closest("[data-h]"))) { var h = b.dataset.h; if (h === "searchback") { searchResults=false; sq=""; var qi=document.getElementById("q"); if(qi) qi.value=""; var mb=document.querySelector('[data-h="searchback"]'); if(mb){mb.dataset.h="menu";mb.setAttribute("aria-label","Meniu");mb.innerHTML=svg(I.menu);mb.classList.remove("searchBack");} renderMain();window.scrollTo(0,0);return; } if (h === "logo") return setTab("music"); if (h === "dl") return Off.open(); if (h === "movies") return setTab("movies"); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
+>>>>>>> REPLACE
