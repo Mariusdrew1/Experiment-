@@ -1,21 +1,14 @@
-# Pulse Update 0.0.3 — Music library scan performance patch
-# Applies after update0.0.2. Keeps existing native bridge and metadata queue.
+# Pulse Update 0.0.3 — lazy local music metadata processing
+# Apply over Update 0.0.1 and 0.0.2.
 === PATCH: app/src/main/assets/pulse-music2.js ===
 <<<<<<< FIND
-  scanBuf = []; rebuild(); saveLib(); onLibChanged();
-  T.forEach(function (t) { if (!t.m) needMeta(t.u, false); }); restoreLast();
+  scanBuf = []; if (W.DB && DB.ready) DB.put("mx:local", LOC).catch(function () {});
+  metaQ = LOC.filter(function (t) { return !t.mt; }).slice(0, 400); pump();
+  if (W.App) App.partial(); W.toast(LOC.length + " piese locale");
 =======
-  scanBuf = []; rebuild(); saveLib(); onLibChanged();
-  /* Metadata is loaded lazily for visible rows and the currently playing track.
-     Avoid queuing metadata extraction for the entire library after each scan. */
-  restoreLast();
->>>>>>> REPLACE
-<<<<<<< FIND
-  savePM(); saveLast(true); needMeta(t.u, true);
-  if (t.m && has("musicMeta") && !curArt) { try { N.musicMeta(t.u); } catch (e) {} }
-  updAll(true);
-=======
-  savePM(); saveLast(true); needMeta(t.u, true);
-  /* needMeta handles both fresh and cached metadata; do not request it twice. */
-  updAll(true);
+  scanBuf = []; if (W.DB && DB.ready) DB.put("mx:local", LOC).catch(function () {});
+  /* Do not extract metadata for hundreds of tracks immediately after scanning.
+     Metadata extraction is deferred until a user-facing action requests it. */
+  metaQ = []; metaBusy = false;
+  if (W.App) App.partial(); W.toast(LOC.length + " piese locale");
 >>>>>>> REPLACE
