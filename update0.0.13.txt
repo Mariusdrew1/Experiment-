@@ -1,0 +1,33 @@
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { clearTimeout(dt); App.runSearch(sq); } if (e.key === "Escape") { closeSearch(); } });
+=======
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { clearTimeout(dt); App.submitSearch(sq); } if (e.key === "Escape") { closeSearch(); } });
+>>>>>>> REPLACE
+<<<<<<< FIND
+function renderMain() {
+  if (!mn) return; var sy = window.scrollY;
+  if (sopen) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+=======
+function renderMain() {
+  if (!mn) return; var sy = window.scrollY;
+  if (sopen) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+  if (searchResults) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+  q.addEventListener("focus", function () { if (W.tab === "reader") return q.blur(); openSearch(); });
+=======
+  q.addEventListener("focus", function () { if (W.tab === "reader") return q.blur(); if(searchResults){searchResults=false;renderMain();} openSearch(); });
+>>>>>>> REPLACE
+<<<<<<< FIND
+function closeSearch() {
+  if (!sopen) return; sopen = false; sq = "";
+=======
+function closeSearch() {
+  if (!sopen) return; sopen = false; sq = "";
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if (sopen) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+=======
+  if (sopen) { mn.innerHTML = '<div id="sres"></div>'; App.runSearch(sq, 1); return; }
+>>>>>>> REPLACE
