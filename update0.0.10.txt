@@ -82,3 +82,147 @@ Music.radioHtml=function(){
 @media(max-width:360px){.radio-grid{grid-template-columns:1fr}}
 </style>
 >>>>>>> REPLACE
+
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  $a.innerHTML = '<header><button class="ib" data-h="menu" aria-label="Meniu">' + svg(I.menu) + '</button><button class="logo" data-h="logo" aria-label="Music Center home"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#ff3d57" stroke-width="3.2"/><path class="lp" d="M9 25h9l4-9 5 17 4-8h8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Pulse</b></button>' +
+    '<div class="srch" id="srch"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="" aria-label="Căutare"><button id="qx" style="display:none;color:var(--mu)">' + svg(I.x).replace("<svg ", '<svg width="18" height="18 ') + '</button></div>' +
+    '<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="movies" aria-label="Movie Center">' + svg(I.film) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
+    '<main id="mn"></main><div id="mini"></div><nav id="contextNav"></nav>';
+=======
+  $a.innerHTML = '<header><button class="ib" data-h="menu" aria-label="Meniu">' + svg(I.menu) + '</button><button class="logo" data-h="logo" aria-label="Music Center home"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="#ff3d57" stroke-width="3.2"/><path class="lp" d="M9 25h9l4-9 5 17 4-8h8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Pulse</b></button>' +
+    '<div class="srch" id="srch"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="" aria-label="Căutare"><button id="qx" style="display:none;color:var(--mu)">' + svg(I.x).replace("<svg ", '<svg width="18" height="18 ') + '</button></div>' +
+    '<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button id="header-mini" class="header-player" type="button" aria-label="Deschide playerul" data-mp-open></button></header>' +
+    '<main id="mn"></main><div id="mini" aria-hidden="true"></div><nav id="contextNav"></nav>';
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+function mini() {
+  var m = document.getElementById("mini"), t = Q.list[Q.i]; if (!m) return;
+  if (!t) { m.classList.remove("on"); document.documentElement.style.setProperty("--mp", "0px"); return; }
+  m.classList.add("on"); document.documentElement.style.setProperty("--mp", "64px");
+  var sig = t.id + "|" + playing; if (m.__sig !== sig) { m.__sig = sig;
+    m.innerHTML = '<div class="art">' + cover(t) + '</div><div class="ti"><b>' + esc(t.t) + "</b><span>" + esc(t.a || "") + '</span></div><button class="bt" data-mx="fav">' + svg(I.heart).replace("<svg ", "<svg " + (isFav(t) ? 'style="fill:#ff3d57;stroke:#ff3d57" ' : "")) + '</button><button class="bt pp" data-mx="toggle">' + svg(playing ? I.pause : I.play) + '</button><button class="bt" data-mx="next">' + svg(I.next) + '</button><div class="pr" id="mpr"></div>'; }
+}
+=======
+function mini() {
+  var m = document.getElementById("header-mini"), t = Q.list[Q.i];
+  if (!m) return;
+  if (!t) { m.classList.remove("on"); m.innerHTML = ""; m.__sig = ""; document.documentElement.style.setProperty("--mp", "0px"); return; }
+  m.classList.add("on"); document.documentElement.style.setProperty("--mp", "0px");
+  var sig = t.id + "|" + playing;
+  if (m.__sig !== sig) {
+    m.__sig = sig;
+    m.innerHTML = '<span class="hm-art">' + cover(t) + '</span><span class="hm-copy"><b>' + esc(t.t) + '</b><small>' + esc(t.a || "Se redă acum") + '</small></span><button class="hm-play" type="button" data-mx="toggle" aria-label="' + (playing ? "Pauză" : "Redă") + '">' + svg(playing ? I.pause : I.play) + '</button>';
+  }
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+  if (t.closest("#mini")) Music.openPlayer();
+=======
+  if (t.closest("[data-mp-open]")) Music.openPlayer();
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var mm = document.getElementById("mini"); if (mm && mm.__sig && mm.__sig.split("|")[1] !== String(playing)) { mm.__sig = ""; mini(); }
+=======
+  var mm = document.getElementById("header-mini"); if (mm && mm.__sig && mm.__sig.split("|")[1] !== String(playing)) { mm.__sig = ""; mini(); }
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-offline.js ===
+<<<<<<< FIND
+var CATS = [["all", "Toate"], ["music", "Muzică"], ["movie", "Filme"], ["series", "Seriale"], ["anime", "Anime"]];
+=======
+var CATS = [["music", "Music Center", "music"], ["movie", "Movie Center", "film"], ["reader", "Reader", "read"]];
+>>>>>>> REPLACE
+<<<<<<< FIND
+  Off.act[id] = { s: ev.s, d: ev.d, t: ev.t, m: ev.m };
+=======
+  var prev = Off.act[id], now = Date.now(), rate = prev && prev.d != null && now > prev.at ? Math.max(0, (ev.d - prev.d) * 1000 / (now - prev.at)) : 0;
+  Off.act[id] = { s: ev.s, d: ev.d, t: ev.t, m: ev.m, rate: rate || (prev && prev.rate) || 0, at: now };
+>>>>>>> REPLACE
+<<<<<<< FIND
+  var s = page.querySelector('[data-ps="' + id + '"]'); if (s) s.textContent = (ev.t ? Math.round(p) + "% · " : "") + W.fmtSize(ev.d);
+=======
+  var s = page.querySelector('[data-ps="' + id + '"]'), run = Off.act[id];
+  if (s) { var speed = run && run.rate ? " · " + W.fmtSize(run.rate) + "/s" : ""; var eta = run && run.rate && ev.t > ev.d ? " · " + W.fmtTime((ev.t - ev.d) / run.rate) + " rămas" : ""; s.textContent = (ev.t ? Math.round(p) + "% · " : "") + W.fmtSize(ev.d) + speed + eta; }
+>>>>>>> REPLACE
+<<<<<<< FIND
+function row(e) {
+  var run = Off.act[e.id], th = e.pf ? "file://" + e.pf : (e.poster || "");
+  var sub = e.state === "done" ? W.fmtSize(e.size) + (e.sub ? " · " + esc(e.sub) : "") : e.state === "err" ? '<span style="color:#ff8a98">' + esc(e.err || "Eroare") + "</span>" : '<span data-ps="' + e.id + '">' + (run && run.t ? Math.round(run.d / run.t * 100) + "% · " : "") + W.fmtSize(run ? run.d : 0) + "</span>";
+  return '<div class="li" data-o="' + e.id + '"><div class="th">' + W.imgTag(W.up(th)) + '</div><div class="tx"><b>' + esc(e.title) + "</b><span>" + sub + "</span>" +
+    (e.state === "run" || e.state === "queue" ? '<div class="pb" data-pr="' + e.id + '" style="margin-top:6px"><i style="width:' + (run && run.t ? Math.min(100, run.d / run.t * 100) : 0) + '%"></i></div>' : "") +
+    '</div><button class="mo" data-om="' + e.id + '">' + svg(e.state === "run" || e.state === "queue" ? I.x : I.more) + "</button></div>";
+}
+=======
+function row(e) {
+  var run = Off.act[e.id], th = e.pf ? "file://" + e.pf : (e.poster || ""), pct = run && run.t ? Math.min(100, Math.round(run.d / run.t * 100)) : 0;
+  var speed = run && run.rate ? " · " + W.fmtSize(run.rate) + "/s" : "", eta = run && run.rate && run.t > run.d ? " · " + W.fmtTime((run.t - run.d) / run.rate) + " rămas" : "";
+  var sub = e.state === "err" ? '<span class="dl-error">' + esc(e.err || "Descărcare eșuată") + '</span>' : '<span data-ps="' + e.id + '">' + (run && run.t ? pct + "% · " : "Se pregătește · ") + W.fmtSize(run ? run.d : 0) + speed + eta + '</span>';
+  var cat = e.cat === "music" ? "Music Center" : e.cat === "reader" ? "Reader" : "Movie Center";
+  return '<div class="download-row"><div class="download-thumb">' + W.imgTag(W.up(th)) + '</div><div class="download-info"><b>' + esc(e.title) + '</b><small>' + cat + (e.sub ? " · " + esc(e.sub) : "") + '</small>' + sub + '<div class="download-progress" data-pr="' + e.id + '"><i style="width:' + pct + '%"></i></div></div><button class="download-cancel" data-om="' + e.id + '" aria-label="Anulează descărcarea">' + svg(I.x) + '</button></div>';
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+function render() {
+  if (!page) return;
+  var all = entries(), list = all.filter(function (e) { return cur === "all" || e.cat === cur; });
+  var act = all.filter(function (e) { return e.state === "run" || e.state === "queue"; }), done = list.filter(function (e) { return e.state !== "run" && e.state !== "queue"; });
+  var used = all.filter(function (e) { return e.state === "done"; }).reduce(function (a, e) { return a + (e.size || 0); }, 0);
+  var sc = page.scrollTop;
+  page.innerHTML = '<div class="top"><button class="rb" data-oc>' + svg(I.back) + '</button><button class="rb" data-oset>' + svg(I.gear) + "</button></div>" +
+    '<div style="padding:calc(var(--st) + 66px) 16px 8px"><h1 style="margin:0;font-size:30px;font-weight:800">Biblioteca offline</h1><div style="color:var(--mu);margin-top:4px;font-size:13.5px">' + all.filter(function (e) { return e.state === "done"; }).length + " elemente · " + W.fmtSize(used) + ' <span id="of-free"></span></div></div>' +
+    '<div class="chips">' + CATS.map(function (c) { return '<button class="chip' + (cur === c[0] ? " on" : "") + '" data-oc2="' + c[0] + '">' + c[1] + "</button>"; }).join("") + "</div>" +
+    (act.length ? '<div class="tt">Se descarcă <small>' + act.length + "</small></div>" + act.map(row).join("") : "") +
+    (done.length ? done.map(row).join("") : (!act.length ? '<div class="empty"><b>Nimic descărcat încă</b>Apasă pe pictograma de descărcare dintr-o piesă sau dintr-un film. Tot ce descarci se redă fără internet.</div>' : "")) +
+    '<div style="height:120px"></div>';
+  page.scrollTop = sc;
+  if (PN && PN.storage) { try { var st = JSON.parse(PN.storage()); var f = document.getElementById("of-free"); if (f && st.free) f.textContent = "· liber " + W.fmtSize(st.free); } catch (e) {} }
+}
+=======
+function render() {
+  if (!page) return;
+  var all = entries(), active = all.filter(function (e) { return e.state === "run" || e.state === "queue" || e.state === "err"; });
+  var list = active.filter(function (e) { return cur === "reader" ? e.cat === "reader" : cur === "movie" ? ["movie","series","anime"].indexOf(e.cat) >= 0 : e.cat === "music"; });
+  var count = list.filter(function (e) { return e.state !== "err"; }).length, sc = page.scrollTop;
+  page.innerHTML = '<div class="top"><button class="rb" data-oc aria-label="Înapoi">' + svg(I.back) + '</button><span></span></div>' +
+    '<div class="downloads-head"><h1>Descărcări</h1><p>Urmărește ce se descarcă în timp real.</p></div>' +
+    '<div class="download-tabs">' + CATS.map(function (c) { return '<button class="download-tab' + (cur === c[0] ? " active" : "") + '" data-oc2="' + c[0] + '"><span>' + svg(I[c[2]]) + '</span><b>' + c[1] + '</b></button>'; }).join("") + '</div>' +
+    (list.length ? '<div class="download-summary">' + count + (count === 1 ? " descărcare activă" : " descărcări active") + '</div>' + list.map(row).join("") : '<div class="downloads-empty"><span class="download-empty-icon">' + svg(I.dl) + '</span><b>' + (cur === "reader" ? "Nicio descărcare Reader" : "Nicio descărcare activă") + '</b><p>' + (cur === "reader" ? "Descărcările Reader vor apărea aici când o sursă de carte va oferi descărcare directă." : "Când descarci muzică sau un film, progresul va apărea aici.") + '</p></div>') +
+    '<div style="height:calc(40px + var(--sb))"></div>';
+  page.scrollTop = sc;
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+Off.open = function () {
+  if (page) return;
+  page = document.createElement("div"); page.className = "pg"; document.body.appendChild(page);
+  X.pushLayer("off", Off.close);
+  page.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.closest("[data-oc]")) return Off.close();
+    if (t.closest("[data-oset]")) { Off.close(); return W.App && App.go("settings"); }
+    var c = t.closest("[data-oc2]"); if (c) { cur = c.dataset.oc2; return render(); }
+    var m = t.closest("[data-om]"); if (m) { ev.stopPropagation(); var id = m.dataset.om, e = S.of[id]; if (!e) return;
+      if (e.state === "run" || e.state === "queue") return Off.cancel(id);
+      return X.actions(e.title, e.sub, [{ id: "play", ic: "play", t: "Redă" }, { id: "del", ic: "trash", t: "Șterge din dispozitiv", danger: 1 }], function (a) { if (a === "play") Off.playEntry(id); else if (a === "del") Off.remove(id); }); }
+    var o = t.closest("[data-o]"); if (o) { var e2 = S.of[o.dataset.o]; if (e2 && e2.state === "done") Off.playEntry(e2.id); else if (e2 && e2.state === "err") W.toast(e2.err || "Eroare"); }
+  });
+  render();
+};
+=======
+Off.open = function () {
+  if (page) return;
+  page = document.createElement("div"); page.className = "pg downloads-page"; document.body.appendChild(page);
+  X.pushLayer("off", Off.close);
+  page.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.closest("[data-oc]")) return Off.close();
+    var c = t.closest("[data-oc2]"); if (c) { cur = c.dataset.oc2; return render(); }
+    var m = t.closest("[data-om]"); if (m) { ev.stopPropagation(); return Off.cancel(m.dataset.om); }
+  });
+  render();
+};
+>>>>>>> REPLACE
