@@ -1,0 +1,21 @@
+# Pulse Update 0.0.3 — Music library scan performance patch
+# Applies after update0.0.2. Keeps existing native bridge and metadata queue.
+=== PATCH: app/src/main/assets/pulse-music.js ===
+<<<<<<< FIND
+  scanBuf = []; rebuild(); saveLib(); onLibChanged();
+  T.forEach(function (t) { if (!t.m) needMeta(t.u, false); }); restoreLast();
+=======
+  scanBuf = []; rebuild(); saveLib(); onLibChanged();
+  /* Metadata is loaded lazily for visible rows and the currently playing track.
+     Avoid queuing metadata extraction for the entire library after each scan. */
+  restoreLast();
+>>>>>>> REPLACE
+<<<<<<< FIND
+  savePM(); saveLast(true); needMeta(t.u, true);
+  if (t.m && has("musicMeta") && !curArt) { try { N.musicMeta(t.u); } catch (e) {} }
+  updAll(true);
+=======
+  savePM(); saveLast(true); needMeta(t.u, true);
+  /* needMeta handles both fresh and cached metadata; do not request it twice. */
+  updAll(true);
+>>>>>>> REPLACE
