@@ -97,6 +97,12 @@ function fillRow(el) {
   if ((b = t.closest("[data-ge]"))) { sgenre = b.dataset.ge; movieNav = "discover"; contextNav(); window.scrollTo(0, 0); return renderMain(); }
 >>>>>>> REPLACE
 
+<<<<<<< FIND
+ if (k==="back") { if(movieNav==="discover"&&sgenre){sgenre="";contextNav();renderMain();window.scrollTo(0,0);return;} movieNav="home";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
+=======
+ if (k==="back") { movieNav="home";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
+>>>>>>> REPLACE
+
 === PATCH: app/src/main/assets/index.html ===
 <<<<<<< FIND
 nav button.on svg{color:#a18aff}
