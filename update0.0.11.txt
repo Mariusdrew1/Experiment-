@@ -5,7 +5,7 @@
 <<<<<<< FIND
   ["discover","Descoperă",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.8 4.2-4.2 2.8 2.8-4.2z"/>'],
 =======
-  ["watchtogether","Watch Together",'<path d="M16 10.5 22 7v10l-6-3.5M4 5h12v14H4z"/>']
+  ["watchtogether","Watch Together",'<path d="M16 10.5 22 7v10l-6-3.5M4 5h12v14H4z"/>'],
 >>>>>>> REPLACE
 <<<<<<< FIND
  if (k==="discover") { movieNav="discover";sgenre="";contextNav();renderMain();window.scrollTo(0,0);return; }
