@@ -997,6 +997,7 @@ S.hs = Array.isArray(S.hs) ? S.hs : [];
 S.of = S.of && typeof S.of === "object" ? S.of : {};
 S.mx = S.mx || {}; S.mx.fav = S.mx.fav || []; S.mx.pls = S.mx.pls || {}; S.mx.hs = S.mx.hs || []; S.mx.plays = S.mx.plays || {};
 S.st = Object.assign({ wifi: false, subs: "ro,en" }, S.st || {});
+
 var _t = 0;
 W.sv = function () { clearTimeout(_t); _t = setTimeout(W.sv.f, 400); };
 W.sv.f = function () {
@@ -1996,7 +1997,8 @@ Music.menu = function (t) {
   l.push(off ? { id: "rm", ic: "trash", t: "Șterge descărcarea", danger: 1 } : { id: "dl", ic: "dl", t: "Descarcă pentru offline" });
   X.actions(t.t, t.a, l, function (a) {
     if (a === "next") Music.addNext(t); else if (a === "q") Music.addEnd(t); else if (a === "fav") favToggle(t); else if (a === "pl") Music.addToPl(t);
-    else if (a === "radio") Music.startRadio(t); else if (a === "artist") Music.openArtist(t.a); else if (a === "dl") Off.music(t); else if (a === "rm") Off.remove(oid(t));  });
+    else if (a === "radio") Music.startRadio(t); else if (a === "artist") Music.openArtist(t.a); else if (a === "dl") Off.music(t); else if (a === "rm") Off.remove(oid(t));
+  });
 };
 Music.addToPl = function (t) {
   var names = Object.keys(M.pls), l = [{ id: "__new", ic: "plus", t: "Playlist nou…" }].concat(names.map(function (n) { return { id: "p:" + n, ic: "list", t: n, s: M.pls[n].length + " piese" }; }));
@@ -2995,7 +2997,8 @@ function head(t) { return '<div class="tt" style="margin-top:18px">' + t + "</di
 /* ---------- Setări ---------- */
 function settings() {
   var P = page("Setări", function () {
-    var mf = N && N.folder ? N.folder() : "", mm = N && N.musicFolder ? N.musicFolder() : "";    return head("Redare") +
+    var mf = N && N.folder ? N.folder() : "", mm = N && N.musicFolder ? N.musicFolder() : "";
+    return head("Redare") +
       row("subs", "Limbi subtitrări", "Preferate: " + esc(S.st.subs || "ro,en") + " (preluate automat din OpenSubtitles)") +
       row("auto", "Autoplay muzică", "Continuă cu piese similare când se termină coada", sw(S.st.auto !== false)) +
       head("Aspect") + row("cols", "Coloane în grila de filme", S.st.cols || 3, "") +
@@ -3994,7 +3997,8 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.io.File
 import java.io.IOException
-import java.io.InputStreamimport java.io.RandomAccessFile
+import java.io.InputStream
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -4993,7 +4997,8 @@ jobs:
             python3 .pulsepack.py apply CinemmaPocket $UPDATES | tee update-report.txt
           else
             echo "Niciun update*.txt – construiesc direct din Pulse.txt" | tee update-report.txt
-          fi          mkdir -p out
+          fi
+          mkdir -p out
           python3 .pulsepack.py pack CinemmaPocket out/Pulse.txt
           cp update-report.txt out/update-report.txt
           echo "### Update aplicat" >> "$GITHUB_STEP_SUMMARY"
