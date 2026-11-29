@@ -225,3 +225,10 @@ S.tab = W.tab;
 var TABS = [["music", "Muzică", "music"], ["movies", "Filme", "film"], ["reader", "Citire", "read"]];
 W.tab = "movies"; S.tab = "movies";
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-music2.js ===
+<<<<<<< FIND
+  if (W.App) App.partial(); W.toast(LOC.length + " piese locale");
+=======
+  if (W.App) App.partial(); if (W.App && App.localRefresh) App.localRefresh(); W.toast(LOC.length + " piese locale");
+>>>>>>> REPLACE
