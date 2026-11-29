@@ -124,3 +124,13 @@ document.addEventListener("click", function (e) {
 @media(max-width:360px){.lm-music-hero{padding:12px;gap:12px}.lm-music-art{width:88px}.lm-music-actions .btn{padding:8px 10px}.lm-hero-info{max-width:100%;padding:18px 14px}}
 .grid{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:14px 10px;padding:6px 16px}
 >>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+var lm = S.lm || {}; return (S.lc || []).map(function (l) {
+    var m = lm[l.k] || {}; return { type: l.type, title: m.title || l.title, year: m.year || l.year || 0, poster: m.poster || "", bg: m.bg || "", desc: m.desc || "", genres: m.genres || [], rating: m.rating || 0, imdb: m.imdb || "", refs: [{ s: "local", id: l.k, t: l.type }], local: { files: l.files, k: l.k } };
+  });
+=======
+var lm = S.lm || {}; return (S.lc || []).map(function (l) {
+    var m = lm[l.k] || {}; return { key: l.k, type: l.type, title: m.title || l.title, year: m.year || l.year || 0, poster: m.poster || "", bg: m.bg || "", desc: m.desc || "", genres: m.genres || [], rating: m.rating || 0, imdb: m.imdb || "", refs: [{ s: "local", id: l.k, t: l.type }], local: { files: l.files, k: l.k } };
+  });
+>>>>>>> REPLACE
