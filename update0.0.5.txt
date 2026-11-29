@@ -1,44 +1,28 @@
-# Pulse Update 0.0.5 — compact top-level navigation, Movie Center default
-# Movie Center is opened by the Pulse logo (no separate icon); Music and Reader are header shortcuts.
-=== PATCH: app/src/main/assets/index.html ===
+# Pulse Update 0.0.5 — section shortcuts in the top header
+# Movie Center is the default landing section (Pulse logo); Music and Reader are top-level header shortcuts.
+=== PATCH: app/src/main/assets/pulse-app.js ===
 <<<<<<< FIND
-function mainHtml(){return `${sf?gp():""}${tab=="home"?home():lib()`}
+var TABS = [["music", "Muzică", "music"], ["movies", "Filme", "film"], ["reader", "Citire", "read"]];
+W.tab = S.tab && TABS.some(function (t) { return t[0] === S.tab; }) ? S.tab : "movies";
 =======
-function mainHtml(){return `${sf?gp():""}${tab=="reader"&&window.Reader?Reader.html():tab=="home"?home():lib()`}
+var TABS = [["movies", "Filme", "film"]];
+W.tab = "movies"; S.tab = "movies";
 >>>>>>> REPLACE
 
 <<<<<<< FIND
-data-a="music" aria-label="Muzică">${ico("x_music")}</button></header><main>${mainHtml()}</main><nav>${T.map(([k,i,n])=>`<button data-t="${k}" class="${navOn(k)?"on":""}"><b>${i}</b>${n}</button>`).join("")}</nav>
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button></header>' +
 =======
-data-a="music" aria-label="Music">${ico("x_music")}</button><button class="ib" data-a="reader" aria-label="Reader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 5.5v12M8 7h8M8 11h8M8 15h5"/></svg></button></header><main>${mainHtml()}</main>${tab=="reader"?"":`<nav>${T.map(([k,i,n])=>`<button data-t="${k}" class="${navOn(k)?"on":""}"><b>${i}</b>${n}</button>`).join("")}</nav>`}
+'<button class="ib" data-h="dl" aria-label="Descărcări">' + svg(I.dl) + '<span class="hb" id="hb" style="display:none">0</span></button><button class="ib" data-h="music" aria-label="Music">' + svg(I.music) + '</button><button class="ib" data-h="reader" aria-label="Reader">' + svg(I.read) + '</button></header>' +
 >>>>>>> REPLACE
 
 <<<<<<< FIND
-<div class="logo">Pulse<b>.</b></div>
+if (h === "logo" || h === "dl") return Off.open(); if (h === "menu") return App.menu(); }
 =======
-<div class="logo" data-a="center" role="button" aria-label="Movie Center">Pulse<b>.</b></div>
+if (h === "logo") return setTab("movies"); if (h === "dl") return Off.open(); if (h === "music") return setTab("music"); if (h === "reader") return setTab("reader"); if (h === "menu") return App.menu(); }
 >>>>>>> REPLACE
 
 <<<<<<< FIND
-if(d.a=="music")return window.Music&&Music.open();
+if (W.tab !== "movies" && W.tab !== "music") { setTab("movies"); return true; }
 =======
-if(d.a=="music"){if(tab=="reader"){tab="home";q="";gen="all";draw()}return window.Music&&Music.open()}
-if(d.a=="reader"){tab=tab=="reader"?"home":"reader";q="";sf=0;draw();return}
-if(d.a=="center"){tab="home";q="";gen="all";sf=0;draw();return}
->>>>>>> REPLACE
-
-=== PATCH: app/src/main/assets/pulse-core.js ===
-<<<<<<< FIND
-function fixNav() {
-  var b = document.querySelector('nav button[data-t="lib"]');
-  if (b) { b.dataset.t = "reader"; b.innerHTML = "<b>" + navIcon() + "</b>Reader"; }
-  var r = document.querySelector('nav button[data-t="reader"]'); if (r) r.classList.toggle("on", tab === "reader");
-}
-=======
-function fixNav() {
-  var h = document.querySelector('nav button[data-t="home"]');
-  var l = document.querySelector('nav button[data-t="lib"]');
-  if (h) h.classList.toggle("on", tab === "home");
-  if (l) l.classList.toggle("on", tab === "lib");
-}
+if (W.tab !== "movies") { setTab("movies"); return true; }
 >>>>>>> REPLACE
