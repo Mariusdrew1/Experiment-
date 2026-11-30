@@ -31,3 +31,10 @@ else {
   }
 }
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-reader.js ===
+<<<<<<< FIND
+var r = R(), all = items(), qq = ((typeof q !== "undefined" ? q : "") || "").toLowerCase(), h = '<div class="rd-lib">';
+=======
+var r = R(), all = items(), qq = (typeof q === "string" ? q : "").toLowerCase(), h = '<div class="rd-lib">';
+>>>>>>> REPLACE
