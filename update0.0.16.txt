@@ -14,3 +14,20 @@ try { init(); } catch (e) { console.error("Reader init", e); }
 =======
 try { init(); } catch (e) { console.error("Reader init", e); if(window.__pulseReport)window.__pulseReport("Reader init failed",e); }
 >>>>>>> REPLACE
+ 
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+else { mn.innerHTML = (W.Reader ? Reader.html() : '<div class="empty"><b>Reader indisponibil</b></div>'); try { if (W.Reader && Reader.mount) Reader.mount(); } catch (e) { console.error(e); } }
+=======
+else {
+  try {
+    mn.innerHTML = (W.Reader ? Reader.html() : '<div class="empty"><b>Reader indisponibil</b></div>');
+    if (W.Reader && Reader.mount) Reader.mount();
+  } catch (e) {
+    console.error("Reader render/mount failed", e);
+    var detail = (e && (e.stack || e.message)) ? (e.stack || e.message) : String(e);
+    mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpinat o eroare</b><p style="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8">'+esc(detail)+'</p><button class="btn g" onclick="App.partial()">Reîncearcă</button></div>';
+    if (window.__pulseReport) window.__pulseReport("Reader render/mount failed", e);
+  }
+}
+>>>>>>> REPLACE
