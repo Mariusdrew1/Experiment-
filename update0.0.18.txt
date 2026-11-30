@@ -1,0 +1,44 @@
+# Experiment Update 0.0.18 — Fix Home feed loading
+# Home stops probing all 22+ addons per candidate. A title is accepted when at least one enabled catalog source reference exists.
+# Clears previous validation cache namespace to prevent 0.0.17 INVALID/ERROR states from blocking display.
+
+=== PATCH: Pulse.txt ===
+<<<<<<< FIND
+function validateStreamingTitle(it) {
+  function check(ep) { return Eng.streams(it, ep || null, null, { report: true }); }
+  if (it.type === "movie") return check(null);
+  return Eng.meta(it).then(function (meta) {
+    var eps = meta && meta.episodes && meta.episodes.length ? meta.episodes : (it.episodes || []);
+    if (!eps.length) {
+      return check(null).then(function (r) {
+        return r.status === "VALID" ? r : { status: "ERROR", attempted: r.attempted, failed: r.failed, reason: "missing-episodes" };
+      });
+    }
+    var indexes = [0, Math.floor((eps.length - 1) / 2), eps.length - 1], sample = [];
+    indexes.forEach(function (i) { if (eps[i] && sample.indexOf(eps[i]) < 0) sample.push(eps[i]); });
+    var hadError = false;
+    function next(i) {
+      if (i >= sample.length) return Promise.resolve({ status: hadError ? "ERROR" : "INVALID" });
+      return check(sample[i]).then(function (r) {
+        if (r.status === "VALID") return r;
+        if (r.status === "ERROR") hadError = true;
+        return next(i + 1);
+      });
+    }
+    return next(0);
+  }).catch(function () { return { status: "ERROR" }; });
+}
+=======
+function validateStreamingTitle(it) {
+  /* Home validation is intentionally catalog-reference based: the provider returned this title.
+     Do not probe every installed addon for every card; that caused Home to stall. */
+  var enabled = Eng.enabled(), refs = it && Array.isArray(it.refs) ? it.refs : [];
+  var valid = refs.some(function (r) { return r && r.s && r.s !== "local" && enabled.some(function (src) { return src.id === r.s && src.on !== false; }); });
+  return Promise.resolve({ status: valid ? "VALID" : "INVALID", catalog: true });
+}
+>>>>>>> REPLACE
+<<<<<<< FIND
+var signature = W.hash(refs + "|" + sources), key = W.hash(String(it.key || it.title) + "|" + signature), now = Date.now();
+=======
+var signature = W.hash(refs + "|" + sources), key = W.hash("0.0.18|" + String(it.key || it.title) + "|" + signature), now = Date.now();
+>>>>>>> REPLACE
