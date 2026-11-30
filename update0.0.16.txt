@@ -56,11 +56,9 @@ var er=document.createElement("div"); er.className="empty"; er.style.textAlign="
 === PATCH: app/src/main/assets/pulse-app.js ===
 <<<<<<< FIND
 '<button class="pd-item" data-pd="local">' + ico("folder") + 'Local Media</button>' +
-'<div class="pd-label">Aplicație</div>' +
 =======
 '<button class="pd-item" data-pd="local">' + ico("folder") + 'Local Media</button>' +
 '<button class="pd-item" data-pd="extensions">' + ico("ext") + 'Extensions Hub</button>' +
-'<div class="pd-label">Aplicație</div>' +
 >>>>>>> REPLACE
 
 === PATCH: app/src/main/assets/pulse-app.js ===
