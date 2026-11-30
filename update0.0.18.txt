@@ -1,8 +1,7 @@
 # Experiment Update 0.0.18 — Fix Home feed loading
-# Home stops probing all 22+ addons per candidate. A title is accepted when at least one enabled catalog source reference exists.
-# Clears previous validation cache namespace to prevent 0.0.17 INVALID/ERROR states from blocking display.
+# Home accepts titles returned by at least one enabled catalog source, avoiding a slow per-card scan of all addons.# Cache namespace bumped to bypass stale 0.0.17 validation results.
 
-=== PATCH: Pulse.txt ===
+=== PATCH: app/src/main/assets/pulse-app.js ===
 <<<<<<< FIND
 function validateStreamingTitle(it) {
   function check(ep) { return Eng.streams(it, ep || null, null, { report: true }); }
@@ -30,8 +29,7 @@ function validateStreamingTitle(it) {
 }
 =======
 function validateStreamingTitle(it) {
-  /* Home validation is intentionally catalog-reference based: the provider returned this title.
-     Do not probe every installed addon for every card; that caused Home to stall. */
+  /* Catalog source references are the fast Home gate. Do not probe all installed addons per card. */
   var enabled = Eng.enabled(), refs = it && Array.isArray(it.refs) ? it.refs : [];
   var valid = refs.some(function (r) { return r && r.s && r.s !== "local" && enabled.some(function (src) { return src.id === r.s && src.on !== false; }); });
   return Promise.resolve({ status: valid ? "VALID" : "INVALID", catalog: true });
