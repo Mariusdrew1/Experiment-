@@ -1,0 +1,8 @@
+# Experiment Update 0.0.16 — Reader search state type safety
+
+=== PATCH: app/src/main/assets/pulse-reader.js ===
+<<<<<<< FIND
+var r = R(), all = items(), qq = ((typeof q !== "undefined" ? q : "") || "").toLowerCase(), h = '<div class="rd-lib">';
+=======
+var r = R(), all = items(), qq = String((typeof q !== "undefined" ? q : "") || "").toLowerCase(), h = '<div class="rd-lib">';
+>>>>>>> REPLACE
