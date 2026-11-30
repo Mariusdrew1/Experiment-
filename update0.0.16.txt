@@ -111,3 +111,18 @@ App.markNow = function () { if (W.tab === "music" && !sopen) {
 .eh-page{position:fixed;inset:0;z-index:10001;background:var(--bg,#090a14);overflow:auto;padding:calc(var(--st,0px) + 10px) 14px 28px;color:var(--fg,#f4f4f8)}.eh-wrap{max-width:760px;margin:auto}.eh-header{display:flex;align-items:center;gap:12px;padding:12px 0 20px}.eh-back{border:0;background:#202333;color:inherit;border-radius:14px;width:44px;height:44px;font-size:30px}.eh-header h1{margin:0;font-size:24px}.eh-header p{margin:3px 0 0;color:var(--mu,#9ca0b8)}.eh-tabs{display:flex;gap:8px;margin-bottom:16px}.eh-tabs button,.eh-install button,.eh-actions button{border:0;border-radius:12px;padding:11px 14px;background:#1b1e2d;color:inherit;font-weight:700}.eh-tabs button.on{background:#e50914;color:#fff}.eh-install{background:#151827;border-radius:18px;padding:16px;margin-bottom:16px}.eh-install h2{margin:0 0 6px;font-size:18px}.eh-install p{color:var(--mu,#a1a5bd);font-size:13px;margin:6px 0 12px}.eh-install input{width:100%;box-sizing:border-box;background:#090b16;color:inherit;border:1px solid #34384c;border-radius:12px;padding:13px;margin-bottom:9px}.eh-install .eh-add{width:100%;background:#e50914;color:white}.eh-msg{margin:8px 0 0!important}.eh-card{background:#151827;border-radius:16px;padding:13px;margin:10px 0}.eh-main{display:flex;gap:12px;align-items:center}.eh-icon{width:46px;height:46px;border-radius:12px;background:#252a3d;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800}.eh-icon img{width:100%;height:100%;object-fit:cover}.eh-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.eh-info b{font-size:15px}.eh-info small{color:var(--mu,#a1a5bd)}.eh-status{font-size:12px!important}.eh-actions{display:flex;gap:8px;margin-top:12px}.eh-actions button{flex:1}.eh-actions button.danger{color:#ff737a}.eh-empty{padding:24px;text-align:center;color:var(--mu,#a1a5bd)}
 </style>
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+ function esc2(x){return String(x||"").replace(/[&<>"]/g,function(c){return c==="&"?"&amp;":c==="<":"&lt;":c===">"?"&gt;":"&quot;";});}
+=======
+ function esc2(x){return String(x||"").replace(/[&<>"]/g,function(c){if(c==="&")return "&amp;";if(c==="<")return "&lt;";if(c===">")return "&gt;";return "&quot;";});}
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+'<button class="pd-item" data-pd="local">' + ico("folder") + 'Local Media</button>' +
+=======
+'<button class="pd-item" data-pd="local">' + ico("folder") + 'Local Media</button>' +
+'<button class="pd-item" data-pd="extensions">' + ico("ext") + 'Extensions Hub</button>' +
+>>>>>>> REPLACE
