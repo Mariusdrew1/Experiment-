@@ -45,3 +45,10 @@ mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpi
 =======
 mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpinat o eroare</b><p style="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8">'+String(detail).replace(/[&<>]/g,function(c){return c==="&"?"&amp;":c==="<":"&lt;":"&gt;";})+'</p><button class="btn g" onclick="App.partial()">Reîncearcă</button></div>';
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpinat o eroare</b><p style="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8">'+String(detail).replace(/[&<>]/g,function(c){return c==="&"?"&amp;":c==="<":"&lt;":"&gt;";})+'</p><button class="btn g" onclick="App.partial()">Reîncearcă</button></div>';
+=======
+var er=document.createElement("div"); er.className="empty"; er.style.textAlign="left"; er.innerHTML="<b>Reader a întâmpinat o eroare</b>"; var ep=document.createElement("p"); ep.style.cssText="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8"; ep.textContent=String(detail); er.appendChild(ep); var rb=document.createElement("button"); rb.className="btn g"; rb.textContent="Reîncearcă"; rb.onclick=function(){App.partial()}; er.appendChild(rb); mn.replaceChildren(er);
+>>>>>>> REPLACE
