@@ -1,0 +1,16 @@
+# Experiment Update 0.0.16 — Reader runtime diagnostics
+
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+window.onerror=function(m,u,l){if(document.getElementById("err"))return;var d=document.createElement("div");d.id="err";d.style.cssText="position:fixed;top:10px;left:10px;right:10px;background:#e50914;color:#fff;padding:14px;border-radius:12px;z-index:999999;font:12px monospace;word-break:break-all";d.textContent="Eroare: "+m+" ("+String(u||"").split("/").pop()+":"+l+")";document.body.appendChild(d)};
+=======
+window.__pulseReport=function(label,e){try{var d=document.getElementById("err")||document.createElement("div");d.id="err";d.style.cssText="position:fixed;top:10px;left:10px;right:10px;background:#e50914;color:#fff;padding:14px;border-radius:12px;z-index:999999;font:12px monospace;word-break:break-all;max-height:35vh;overflow:auto";var msg=label+": "+(e&&e.message||e||"unknown error");var stack=e&&e.stack;if(stack)msg+="\\n"+stack;d.textContent=msg;if(!d.parentNode)document.body.appendChild(d)}catch(x){}};
+window.onerror=function(m,u,l,c,e){if(window.__pulseReport)window.__pulseReport("Script error ("+String(u||"").split("/").pop()+":"+l+")",e||m);};
+>>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-reader.js ===
+<<<<<<< FIND
+try { init(); } catch (e) { console.error("Reader init", e); }
+=======
+try { init(); } catch (e) { console.error("Reader init", e); if(window.__pulseReport)window.__pulseReport("Reader init failed",e); }
+>>>>>>> REPLACE
