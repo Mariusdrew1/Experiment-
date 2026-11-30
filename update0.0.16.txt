@@ -38,3 +38,10 @@ var r = R(), all = items(), qq = ((typeof q !== "undefined" ? q : "") || "").toL
 =======
 var r = R(), all = items(), qq = (typeof q === "string" ? q : "").toLowerCase(), h = '<div class="rd-lib">';
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpinat o eroare</b><p style="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8">'+esc(detail)+'</p><button class="btn g" onclick="App.partial()">Reîncearcă</button></div>';
+=======
+mn.innerHTML = '<div class="empty" style="text-align:left"><b>Reader a întâmpinat o eroare</b><p style="white-space:pre-wrap;word-break:break-word;font:12px monospace;opacity:.8">'+String(detail).replace(/[&<>]/g,function(c){return c==="&"?"&amp;":c==="<":"&lt;":"&gt;";})+'</p><button class="btn g" onclick="App.partial()">Reîncearcă</button></div>';
+>>>>>>> REPLACE
