@@ -1,42 +1,49 @@
-# Experiment Update 0.0.18 — Fix Home feed loading
-# Home accepts titles returned by at least one enabled catalog source, avoiding a slow per-card scan of all addons.# Cache namespace bumped to bypass stale 0.0.17 validation results.
+# Experiment Update 0.0.18 — Home displays only titles with an actual usable stream
+# Replaces the catalog-reference shortcut with real Eng.streams validation and bounded concurrency.
 
 === PATCH: app/src/main/assets/pulse-app.js ===
 <<<<<<< FIND
-function validateStreamingTitle(it) {
-  function check(ep) { return Eng.streams(it, ep || null, null, { report: true }); }
-  if (it.type === "movie") return check(null);
-  return Eng.meta(it).then(function (meta) {
-    var eps = meta && meta.episodes && meta.episodes.length ? meta.episodes : (it.episodes || []);
-    if (!eps.length) {
-      return check(null).then(function (r) {
-        return r.status === "VALID" ? r : { status: "ERROR", attempted: r.attempted, failed: r.failed, reason: "missing-episodes" };
-      });
-    }
-    var indexes = [0, Math.floor((eps.length - 1) / 2), eps.length - 1], sample = [];
-    indexes.forEach(function (i) { if (eps[i] && sample.indexOf(eps[i]) < 0) sample.push(eps[i]); });
-    var hadError = false;
-    function next(i) {
-      if (i >= sample.length) return Promise.resolve({ status: hadError ? "ERROR" : "INVALID" });
-      return check(sample[i]).then(function (r) {
-        if (r.status === "VALID") return r;
-        if (r.status === "ERROR") hadError = true;
-        return next(i + 1);
-      });
-    }
-    return next(0);
-  }).catch(function () { return { status: "ERROR" }; });
+function fillRow(el) {
+  var g = el.dataset.frow, genre = g === "pop" ? "" : g;
+  return feed(stype, genre, 0).then(function (l) {
+    if (!el.isConnected) return;
+    if (g === "pop") hero(l);
+    var use = l.filter(function (i) { return i.poster; }).slice(0, 24);
+    if (!use.length) { var t = el.previousElementSibling; if (t && t.classList.contains("tt")) t.remove(); el.remove(); return; }
+    el.innerHTML = use.map(card).join("");
+  }).catch(function () { if (el.isConnected) { el.innerHTML = '<div style="color:var(--mu);padding:10px 4px;font-size:13px">' + (Net.online() ? "Nu am putut încărca" : "Fără internet") + "</div>"; } });
 }
 =======
-function validateStreamingTitle(it) {
-  /* Catalog source references are the fast Home gate. Do not probe all installed addons per card. */
-  var enabled = Eng.enabled(), refs = it && Array.isArray(it.refs) ? it.refs : [];
-  var valid = refs.some(function (r) { return r && r.s && r.s !== "local" && enabled.some(function (src) { return src.id === r.s && src.on !== false; }); });
-  return Promise.resolve({ status: valid ? "VALID" : "INVALID", catalog: true });
+var homeStreamCache = {};
+function homeStreamCheck(it) {
+  var key = String(it && (it.key || it.title) || ""), now = Date.now(), c = homeStreamCache[key];
+  if (c && c.until > now) return Promise.resolve(c.valid);
+  var p = Promise.race([
+    Eng.streams(it, null, null).then(function (streams) {
+      var valid = Array.isArray(streams) && streams.some(function (s) { return s && (s.url || s.hash || s.yt) && ["http","hls","dash","torrent","yt","ext"].indexOf(s.kind) >= 0; });
+      homeStreamCache[key] = { valid: valid, until: Date.now() + (valid ? 6*3600000 : 20*60000) };
+      return valid;
+    }),
+    new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 32000); })
+  ]).catch(function () { homeStreamCache[key] = { valid: false, until: Date.now()+120000 }; return false; });
+  return p;
 }
->>>>>>> REPLACE
-<<<<<<< FIND
-var signature = W.hash(refs + "|" + sources), key = W.hash(String(it.key || it.title) + "|" + signature), now = Date.now();
-=======
-var signature = W.hash(refs + "|" + sources), key = W.hash("0.0.18|" + String(it.key || it.title) + "|" + signature), now = Date.now();
+function fillRow(el) {
+  var g = el.dataset.frow, genre = g === "pop" ? "" : g, pool = W.pool(2);
+  return feed(stype, genre, 0).then(function (list) {
+    if (!el.isConnected) return;
+    var candidates = list.filter(function (it) { return it && it.poster; }), valid = [], ix = 0, checks = 0;
+    function next() {
+      if (!el.isConnected || valid.length >= 8 || ix >= candidates.length || checks >= 20) return Promise.resolve();
+      var batch = candidates.slice(ix, ix+2); ix += batch.length; checks += batch.length;
+      return Promise.all(batch.map(function (it) { return pool(function () { return homeStreamCheck(it).then(function (ok) { if (ok && valid.length < 8 && valid.every(function (x) { return x.key !== it.key; })) valid.push(it); }); }); })).then(next);
+    }
+    return next().then(function () {
+      if (!el.isConnected) return;
+      if (g === "pop") hero(valid);
+      if (!valid.length) { var t = el.previousElementSibling; if (t && t.classList.contains("tt")) t.remove(); el.remove(); return; }
+      el.innerHTML = valid.map(card).join("");
+    });
+  }).catch(function () { if (el.isConnected) { el.innerHTML = '<div style="color:var(--mu);padding:10px 4px;font-size:13px">' + (Net.online() ? "Nu am putut încărca" : "Fără internet") + "</div>"; } });
+}
 >>>>>>> REPLACE
