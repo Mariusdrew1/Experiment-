@@ -202,7 +202,8 @@ jobs:
           TD_COMMIT=8f078b4f4d5a0d208c748b43465c23df806e91ce
           git clone --filter=blob:none --no-checkout https://github.com/kernoeb/telegramedia.git telegramedia-upstream
           git -C telegramedia-upstream checkout "$TD_COMMIT"
-          git -C telegramedia-upstream sparse-checkout set tdlib LICENSE
+          git -C telegramedia-upstream sparse-checkout set tdlib
+git -C telegramedia-upstream show "$TD_COMMIT:LICENSE" > telegramedia-upstream/LICENSE
           SRC=telegramedia-upstream/tdlib
           test -f "$SRC/src/main/java/org/drinkless/tdlib/Client.java"
           test -f "$SRC/src/main/java/org/drinkless/tdlib/TdApi.java"
