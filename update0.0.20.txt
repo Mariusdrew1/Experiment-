@@ -51,6 +51,7 @@ dependencies {
               }
           }
           GRADLE
+          rm -f CinemmaPocket/tdlib/build.gradle
           echo "TDLib upstream pinned: $TD_COMMIT" >> "$GITHUB_STEP_SUMMARY"
           du -h CinemmaPocket/tdlib/src/main/jniLibs/arm64-v8a/libtdjni.so
 
