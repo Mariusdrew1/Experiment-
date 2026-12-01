@@ -1,0 +1,28 @@
+=== PATCH: .github/workflows/build.yml ===
+<<<<<<< FIND
+          cp -a telegramedia-upstream/tdlib CinemmaPocket/tdlib
+          cp telegramedia-upstream/LICENSE CinemmaPocket/tdlib/LICENSE
+          echo "TDLib upstream pinned: $TD_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+=======
+          cp -a telegramedia-upstream/tdlib CinemmaPocket/tdlib
+          cp telegramedia-upstream/LICENSE CinemmaPocket/tdlib/LICENSE
+          # Replace upstream version-catalog aliases with plugins/dependencies available in Pulse.
+          cat > CinemmaPocket/tdlib/build.gradle.kts <<'GRADLE'
+          plugins {
+              id("com.android.library")
+          }
+          android {
+              namespace = "app.telegramedia.tdlib"
+              compileSdk = 36
+              defaultConfig {
+                  minSdk = 24
+                  ndk { abiFilters += "arm64-v8a" }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          GRADLE
+          echo "TDLib upstream pinned: $TD_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+>>>>>>> REPLACE
