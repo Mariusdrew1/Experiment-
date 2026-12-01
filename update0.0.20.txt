@@ -1,0 +1,48 @@
+=== PATCH: settings.gradle.kts ===
+<<<<<<< FIND
+include(":app")
+=======
+include(":app")
+include(":tdlib")
+>>>>>>> REPLACE
+=== PATCH: app/build.gradle.kts ===
+<<<<<<< FIND
+dependencies {
+ val media3Version = "1.11.1"
+=======
+dependencies {
+ implementation(project(":tdlib"))
+ val media3Version = "1.11.1"
+>>>>>>> REPLACE
+=== PATCH: .github/workflows/build.yml ===
+<<<<<<< FIND
+      - name: Validează fișierele
+=======
+      - name: Integrează modulul TDLib nativ (upstream fixat)
+        shell: bash
+        run: |
+          set -euo pipefail
+          TD_COMMIT=8f078b4f4d5a0d208c748b43465c23df806e91ce
+          git clone --filter=blob:none --no-checkout https://github.com/kernoeb/telegramedia.git telegramedia-upstream
+          git -C telegramedia-upstream checkout "$TD_COMMIT"
+          git -C telegramedia-upstream sparse-checkout set tdlib LICENSE
+          test -f telegramedia-upstream/tdlib/build.gradle.kts
+          test -f telegramedia-upstream/tdlib/src/main/jniLibs/arm64-v8a/libtdjni.so
+          test -f telegramedia-upstream/tdlib/src/main/java/org/drinkless/tdlib/Client.java
+          test -f telegramedia-upstream/tdlib/src/main/java/org/drinkless/tdlib/TdApi.java
+          rm -rf CinemmaPocket/tdlib
+          cp -a telegramedia-upstream/tdlib CinemmaPocket/tdlib
+          cp telegramedia-upstream/LICENSE CinemmaPocket/tdlib/LICENSE
+          echo "TDLib upstream pinned: $TD_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+          du -h CinemmaPocket/tdlib/src/main/jniLibs/arm64-v8a/libtdjni.so
+
+      - name: Validează fișierele
+>>>>>>> REPLACE
+=== FILE: app/src/main/assets/telegramedia-tdlib-notice.txt ===
+TelegramMedia / TDLib integration dependency
+
+TDLib is sourced from Telegramedia's vendored Android module.
+Upstream repository: https://github.com/kernoeb/telegramedia
+Pinned upstream commit: 8f078b4f4d5a0d208c748b43465c23df806e91ce
+The TDLib module and native library are fetched at build time by the GitHub Actions workflow.
+TDLib is distributed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). See the copied LICENSE file in the tdlib module for full terms.
