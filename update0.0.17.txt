@@ -63,3 +63,16 @@ App.telegramMedia = function () {
 };
 App.markNow = function () { if (W.tab === "music" && !sopen) { document.querySelectorAll(".li[data-tid]").forEach(function (el) { var c = Music.cur(); el.classList.toggle("now", !!(c && c.id === el.dataset.tid)); }); } };
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+    scr.addEventListener("click",closeMenu);menu.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-tgm]");if(!b)return;closeMenu();W.toast("Configurarea Telegram va fi activată după integrarea TDLib.");});
+=======
+    scr.addEventListener("click",closeMenu);
+    function tgPrefs(){try{return JSON.parse(localStorage.getItem("pulse.tgmedia.prefs")||"{}")}catch(_){return {}}}
+    function tgSave(p){try{localStorage.setItem("pulse.tgmedia.prefs",JSON.stringify(p))}catch(_){}}
+    function markOptions(){var p=tgPrefs();menu.querySelectorAll("[data-tgm]").forEach(function(b){var k=b.dataset.tgm;b.classList.toggle("tg-opt-on",!!p[k]);var mark=b.querySelector(".tg-opt-mark");if(mark)mark.textContent=p[k]?"✓":"+";});}
+    menu.querySelectorAll("[data-tgm]").forEach(function(b){b.innerHTML='<span class="tg-opt-mark" style="width:24px;height:24px;border:1px solid #ffffff20;border-radius:8px;display:grid;place-items:center;font-size:13px;flex:none">+</span>'+b.textContent;});
+    markOptions();
+    menu.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-tgm]");if(!b)return;var k=b.dataset.tgm,p=tgPrefs();p[k]=!p[k];tgSave(p);markOptions();W.toast(p[k]?"Opțiune salvată":"Opțiune dezactivată");});
+>>>>>>> REPLACE
