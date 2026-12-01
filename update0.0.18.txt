@@ -1,0 +1,38 @@
+=== PATCH: app/src/main/assets/index.html ===
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+.tg-note{margin:0 4px;color:#7f879f;font-size:12px;line-height:1.5}
+=======
+.tg-note{margin:0 4px;color:#7f879f;font-size:12px;line-height:1.5}
+.tg-api-btn{margin:12px 4px 0;width:calc(100% - 8px);padding:14px;border:1px solid #ffffff14;border-radius:14px;background:#ffffff06;text-align:left;display:flex;align-items:center;justify-content:space-between}
+.tg-api-btn span{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.tg-api-status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#aab1c5}
+.tg-api-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#697187}
+.tg-api-status.ready:before{background:#45c98b}
+.tg-api-modal{position:fixed;inset:0;z-index:600;background:#0009;display:flex;align-items:flex-end;justify-content:center;padding:14px calc(14px) calc(var(--sb) + 14px);backdrop-filter:blur(4px)}
+.tg-api-panel{width:100%;max-width:440px;background:#171824;border:1px solid #ffffff15;border-radius:24px;padding:20px;box-shadow:0 24px 70px #000a}
+.tg-api-panel h2{margin:0 0 7px;font-size:19px}
+.tg-api-panel p{margin:0 0 14px;color:var(--mu);font-size:13px;line-height:1.5}
+.tg-api-panel label{display:block;font-size:12px;color:#aab1c5;margin:12px 0 6px}
+.tg-api-panel input{width:100%;border:1px solid #ffffff17;background:#0e1018;border-radius:12px;padding:13px;color:var(--tx);outline:none;font-size:14px}
+.tg-api-panel input:focus{border-color:#388bd0}
+.tg-api-actions{display:flex;gap:9px;margin-top:17px}
+.tg-api-actions button{flex:1;padding:13px;border-radius:12px;background:#ffffff09;font-size:14px}
+.tg-api-actions .save{background:#267fc3;font-weight:700}
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-app.js ===
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  pg.innerHTML='<div class="tg-top"><button class="rb" data-tgback aria-label="Înapoi">'+svg(I.back)+'</button><span></span><button class="tg-dots" data-tgdots aria-label="Setări TelegramMedia">⋮</button></div><section class="tg-head"><div class="tg-mark"><svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 39 9 31 39 20 29 14 35 15 25Z"/><path d="m15 25 17-11-12 15"/></svg></div><h1>TelegramMedia</h1><p>Conținutul tău Telegram, organizat în Pulse.</p></section><section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificarea și accesul la canalele tale vor apărea aici după integrarea clientului Telegram securizat.</p><button class="btn g" data-tglogin disabled>Conectare Telegram · în lucru</button></section><p class="tg-note">Nu sunt afișate rezultate fictive. După conectare, sursele selectate vor alimenta catalogul media.</p>';
+=======
+  pg.innerHTML='<div class="tg-top"><button class="rb" data-tgback aria-label="Înapoi">'+svg(I.back)+'</button><span></span><button class="tg-dots" data-tgdots aria-label="Setări TelegramMedia">⋮</button></div><section class="tg-head"><div class="tg-mark"><svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 39 9 31 39 20 29 14 35 15 25Z"/><path d="m15 25 17-11-12 15"/></svg></div><h1>TelegramMedia</h1><p>Conținutul tău Telegram, organizat în Pulse.</p></section><section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificarea reală necesită clientul nativ TDLib. Pregătește API credentials pentru integrarea următoare.</p><div class="tg-api-status" data-tgstatus>API credentials: neconfigurate</div></section><button class="tg-api-btn" data-tgapi><div><b>Telegram API credentials</b><span>API ID și API Hash · stocare criptată</span></div><span>›</span></button><p class="tg-note">Credentialele se păstrează local, criptat. Această etapă nu conectează încă Telegram și nu scanează conținut.</p>';
+>>>>>>> REPLACE
+<<<<<<< FIND
+  pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();});
+=======
+  function apiCredentials(){try{return {id:Android.secGet("tg_api_id")||"",hash:Android.secGet("tg_api_hash")||""}}catch(e){return {id:"",hash:""}}}
+  function refreshApiStatus(){var st=pg.querySelector("[data-tgstatus]"),c=apiCredentials();if(st){st.textContent=c.id&&c.hash?"API credentials: salvate criptat local":"API credentials: neconfigurate";st.classList.toggle("ready",!!(c.id&&c.hash));}}
+  function openApiDialog(){var old=pg.querySelector(".tg-api-modal");if(old)old.remove();var c=apiCredentials(),modal=document.createElement("div");modal.className="tg-api-modal";modal.innerHTML='<div class="tg-api-panel"><h2>Telegram API</h2><p>Obține API ID și API Hash din portalul oficial Telegram (my.telegram.org). Acestea sunt personale și nu trebuie publicate.</p><label for="tg-api-id">API ID</label><input id="tg-api-id" inputmode="numeric" autocomplete="off" placeholder="Ex. 123456" value="'+esc(c.id)+'"><label for="tg-api-hash">API Hash</label><input id="tg-api-hash" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API Hash" value="'+esc(c.hash)+'"><div class="tg-api-actions"><button data-tgcancel>Renunță</button><button class="save" data-tgsave>Salvează criptat</button></div></div>';pg.appendChild(modal);modal.addEventListener("click",function(e){if(e.target===modal||e.target.closest("[data-tgcancel]")){modal.remove();return;}if(e.target.closest("[data-tgsave]")){var apiId=modal.querySelector("#tg-api-id").value.trim(),apiHash=modal.querySelector("#tg-api-hash").value.trim();if(!/^\d+$/.test(apiId)||apiHash.length<20){W.toast("Verifică API ID și API Hash");return;}try{if(!Android.secSet("tg_api_id",apiId)||!Android.secSet("tg_api_hash",apiHash)){W.toast("Nu s-au putut salva în siguranță");return;}modal.remove();refreshApiStatus();W.toast("Credentialele au fost salvate criptat");}catch(err){W.toast("Stocarea securizată nu este disponibilă");}}});}
+  refreshApiStatus();
+  pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();if(e.target.closest("[data-tgapi]"))openApiDialog();});
+>>>>>>> REPLACE
