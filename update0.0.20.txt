@@ -20,5 +20,5 @@ TelegramMedia / TDLib integration dependency
 TDLib is sourced from Telegramedia's vendored Android module.
 Upstream repository: https://github.com/kernoeb/telegramedia
 Pinned upstream commit: 8f078b4f4d5a0d208c748b43465c23df806e91ce
-The TDLib module and native library are fetched at build time by the GitHub Actions workflow.
+The TDLib module and native library are fetched at build time by the GitHub Actions workflow. The workflow performs sparse checkout of tdlib and retrieves the upstream license file separately.
 TDLib is distributed under the GNU General Public License, version 3 or later (GPL-3.0-or-later). See the copied LICENSE file in the tdlib module for full terms.
