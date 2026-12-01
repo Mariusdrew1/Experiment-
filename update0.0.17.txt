@@ -1,0 +1,65 @@
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+@media(min-width:600px){.pulse-drawer{width:320px}}
+=======
+@media(min-width:600px){.pulse-drawer{width:320px}}
+/* TelegramMedia · Update 0.0.17 foundation */
+.tg-page{padding:calc(var(--st) + 10px) 14px calc(var(--sb) + 96px);min-height:100%;background:radial-gradient(ellipse at 50% 0%,#18243b 0,#0a0a10 48%)}
+.tg-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.tg-top .rb{width:42px;height:42px;border-radius:14px;background:#ffffff09;display:grid;place-items:center}
+.tg-top .tg-dots{width:42px;height:42px;border-radius:14px;background:#ffffff09;font-size:25px;line-height:1}
+.tg-head{padding:8px 4px 24px}
+.tg-head .tg-mark{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#3390e8,#1866b4);box-shadow:0 12px 32px #1976d233;margin-bottom:18px}
+.tg-head h1{font-size:29px;letter-spacing:-.6px;margin:0 0 8px;font-weight:850}
+.tg-head p{margin:0;color:var(--mu);max-width:320px;font-size:14px;line-height:1.55}
+.tg-connect{margin:12px 4px 18px;padding:18px;border:1px solid #ffffff12;background:#ffffff05;border-radius:20px}
+.tg-connect b{display:block;font-size:15px;margin-bottom:5px}
+.tg-connect p{color:var(--mu);font-size:13px;margin:0 0 14px;line-height:1.5}
+.tg-connect .btn{width:100%;justify-content:center;opacity:.72}
+.tg-note{margin:0 4px;color:#7f879f;font-size:12px;line-height:1.5}
+.tg-menu-scrim{position:fixed;inset:0;z-index:500;background:#0008;backdrop-filter:blur(3px);opacity:0;transition:opacity .18s}
+.tg-menu-scrim.show{opacity:1}
+.tg-menu{position:fixed;z-index:501;top:calc(var(--st) + 58px);right:12px;width:min(88vw,300px);padding:8px;border:1px solid #ffffff14;border-radius:18px;background:linear-gradient(150deg,#1b2032,#10111c);box-shadow:0 20px 55px #0009;transform:translateY(-8px);opacity:0;transition:all .18s}
+.tg-menu.show{transform:translateY(0);opacity:1}
+.tg-menu button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border-radius:12px;text-align:left;font-size:14px}
+.tg-menu button:active{background:#ffffff0b}
+.tg-menu .tg-menu-label{padding:9px 12px 5px;color:#8b94b3;font-size:10px;text-transform:uppercase;letter-spacing:1.2px}
+.tg-menu .tg-menu-sep{height:1px;background:#ffffff10;margin:5px 8px}
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+    '<div class="pd-label">Aplicație</div>' +
+    '<button class="pd-item" data-pd="settings">' + ico("gear") + 'Setări</button>' +
+=======
+    '<button class="pd-item" data-pd="telegrammedia"><span style="width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#2388d1;color:#fff;font-size:12px;font-weight:800;flex:none">T</span>TelegramMedia</button>' +
+    '<div class="pd-label">Aplicație</div>' +
+    '<button class="pd-item" data-pd="settings">' + ico("gear") + 'Setări</button>' +
+>>>>>>> REPLACE
+<<<<<<< FIND
+  d.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-pd]");if(!b)return;var k=b.dataset.pd;close();if(k==="local")App.localMedia(false);else if(k==="off")Off.open();else if(k==="settings"||k==="about")App.go(k);else setTab(k);});
+=======
+  d.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-pd]");if(!b)return;var k=b.dataset.pd;close();if(k==="local")App.localMedia(false);else if(k==="off")Off.open();else if(k==="settings"||k==="about")App.go(k);else if(k==="telegrammedia")App.telegramMedia();else setTab(k);});
+>>>>>>> REPLACE
+<<<<<<< FIND
+App.markNow = function () { if (W.tab === "music" && !sopen) { document.querySelectorAll(".li[data-tid]").forEach(function (el) { var c = Music.cur(); el.classList.toggle("now", !!(c && c.id === el.dataset.tid)); }); } };
+=======
+/* TelegramMedia · Update 0.0.17 UI foundation (Telegram login/backend is not wired yet). */
+App.telegramMedia = function () {
+  var pg = document.createElement("div"); pg.className = "pg tg-page"; document.body.appendChild(pg);
+  var id = "telegrammedia" + Date.now(), menu = null, scr = null;
+  function closeMenu(){ if(scr){scr.classList.remove("show");if(menu)menu.classList.remove("show");setTimeout(function(){if(scr)scr.remove();if(menu)menu.remove();scr=menu=null;},190);} }
+  function pageClose(){closeMenu();X.dropLayer(id);pg.classList.add("out");setTimeout(function(){pg.remove();},200);}
+  X.pushLayer(id,pageClose);
+  function showMenu(){
+    if(menu){menu.classList.add("show");scr.classList.add("show");return;}
+    scr=document.createElement("div");scr.className="tg-menu-scrim";
+    menu=document.createElement("div");menu.className="tg-menu";
+    menu.innerHTML='<div class="tg-menu-label">TelegramMedia</div><button data-tgm="channels">Canale și grupuri</button><button data-tgm="types">Categorii media</button><button data-tgm="sync">Scanare și sincronizare</button><div class="tg-menu-sep"></div><button data-tgm="stream">Streaming & buffer</button><button data-tgm="downloads">Descărcări</button>';
+    scr.addEventListener("click",closeMenu);menu.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("[data-tgm]");if(!b)return;closeMenu();W.toast("Configurarea Telegram va fi activată după integrarea TDLib.");});
+    document.body.appendChild(scr);document.body.appendChild(menu);requestAnimationFrame(function(){scr.classList.add("show");menu.classList.add("show");});
+  }
+  pg.innerHTML='<div class="tg-top"><button class="rb" data-tgback aria-label="Înapoi">'+svg(I.back)+'</button><span></span><button class="tg-dots" data-tgdots aria-label="Setări TelegramMedia">⋮</button></div><section class="tg-head"><div class="tg-mark"><svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22 39 9 31 39 20 29 14 35 15 25Z"/><path d="m15 25 17-11-12 15"/></svg></div><h1>TelegramMedia</h1><p>Conținutul tău Telegram, organizat în Pulse.</p></section><section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificarea și accesul la canalele tale vor apărea aici după integrarea clientului Telegram securizat.</p><button class="btn g" data-tglogin disabled>Conectare Telegram · în lucru</button></section><p class="tg-note">Nu sunt afișate rezultate fictive. După conectare, sursele selectate vor alimenta catalogul media.</p>';
+  pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();});
+};
+App.markNow = function () { if (W.tab === "music" && !sopen) { document.querySelectorAll(".li[data-tid]").forEach(function (el) { var c = Music.cur(); el.classList.toggle("now", !!(c && c.id === el.dataset.tid)); }); } };
+>>>>>>> REPLACE
