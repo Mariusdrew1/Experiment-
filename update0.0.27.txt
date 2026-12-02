@@ -1,0 +1,2 @@
+=== FILE: telegramedia-bridge-note.txt ===
+TelegramMedia 4.1 — test de permisiune pentru push de fișiere obișnuite. Acest fișier va fi înlocuit/șters la pasul următor.
