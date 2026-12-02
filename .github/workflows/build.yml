@@ -249,7 +249,7 @@ jobs:
               "hash": os.environ["TELEGRAM_API_HASH"]
           }
           (assets / "telegram-config.js").write_text(
-              "window.PULSE_TG_CONFIG = " + json.dumps(config) + ";\\n",
+              "window.PULSE_TG_CONFIG = " + json.dumps(config) + ";\n",
               encoding="utf-8"
           )
           app = assets / "pulse-app.js"
