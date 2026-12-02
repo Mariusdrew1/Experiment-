@@ -1,0 +1,332 @@
+=== FILE: app/src/main/java/ro/lingurar/pulse/TelegramClient.kt ===
+package ro.lingurar.pulse
+
+import android.content.Context
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import org.drinkless.tdlib.Client
+import org.drinkless.tdlib.TdApi
+import org.json.JSONObject
+import java.io.File
+import java.security.KeyStore
+import java.security.SecureRandom
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * Nucleul unic TDLib al TelegramMedia.
+ *
+ * Un singur client TDLib pe proces (evită dubla inițializare și blocarea bazei),
+ * starea de autorizare completă, cheia bazei criptată cu Android Keystore,
+ * evenimente către interfața JS prin window.onTgEvent.
+ */
+object TelegramClient {
+    @Volatile var client: Client? = null
+        private set
+
+    @Volatile var authState: String = "idle"
+        private set
+
+    @Volatile private var parametersSent = false
+    @Volatile private var apiId = 0
+    @Volatile private var apiHash = ""
+    @Volatile private var appContext: Context? = null
+    @Volatile private var lastMessage = ""
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var emitter: ((String) -> Unit)? = null
+
+    val isReady: Boolean get() = authState == "ready"
+
+    /** Directorul bazei TDLib (sesiunea persistentă). */
+    fun dbDirectory(context: Context): File = File(context.filesDir, "telegram/tdlib")
+
+    fun filesDirectory(context: Context): File = File(context.filesDir, "telegram/files")
+
+    /** Există o sesiune salvată (baza TDLib pe disc)? */
+    fun hasSavedSession(context: Context): Boolean =
+        File(dbDirectory(context), "td.binlog").exists()
+
+    /**
+     * Setați emițătorul de cod JS (WebView-ul curent). Ultimul câștigă,
+     * deci recrearea activității nu lasă emițători morți.
+     */
+    fun setEmitter(fn: ((String) -> Unit)?) {
+        emitter = fn
+        if (fn != null && authState != "idle") publishAuth(authState, lastMessage)
+    }
+
+    private fun emitToJs(code: String) {
+        val e = emitter ?: return
+        mainHandler.post {
+            try { e(code) } catch (_: Exception) {}
+        }
+    }
+
+    /** Emite un eveniment structurat către interfață: window.onTgEvent(type, payloadJson). */
+    fun emit(type: String, payload: String) {
+        emitToJs("window.onTgEvent&&onTgEvent(" + JSONObject.quote(type) + "," + JSONObject.quote(payload) + ")")
+    }
+
+    /* --------------------------------------------------------------- pornire */
+
+    /**
+     * Pornește sau reutilizează clientul TDLib. Idempotent: dacă există deja,
+     * doar reinteroghează starea de autorizare.
+     */
+    @Synchronized
+    fun ensure(context: Context, idIn: Int, hashIn: String) {
+        if (appContext == null) appContext = context.applicationContext
+        if (idIn > 0 && hashIn.length >= 20) { apiId = idIn; apiHash = hashIn }
+        val existing = client
+        if (existing != null) {
+            existing.send(TdApi.GetAuthorizationState()) { r -> onAuthQueryResult(r) }
+            return
+        }
+        if (apiId <= 0 || apiHash.length < 20) {
+            publishAuth("error", "API ID sau API Hash lipsă. Reconectează contul Telegram.")
+            return
+        }
+        publishAuth("connecting", "Inițializez clientul Telegram securizat…")
+        try {
+            val created = Client.create(
+                { obj -> onTdUpdate(obj) },
+                { e -> publishAuth("error", safe(e)) },
+                { e -> publishAuth("error", safe(e)) }
+            )
+            client = created
+            created.send(TdApi.GetAuthorizationState()) { r -> onAuthQueryResult(r) }
+        } catch (e: Throwable) {
+            publishAuth("error", safe(e))
+        }
+    }
+
+    private fun onAuthQueryResult(r: TdApi.Object?) {
+        when (r) {
+            is TdApi.AuthorizationState -> handleAuth(r)
+            is TdApi.Error -> publishAuth("error", r.message ?: "Eroare TDLib")
+            else -> {}
+        }
+    }
+
+    private fun onTdUpdate(obj: TdApi.Object) {
+        when (obj) {
+            is TdApi.UpdateAuthorizationState -> handleAuth(obj.authorizationState)
+            is TdApi.UpdateFile -> TelegramDownloads.onFileUpdate(obj.file)
+            else -> {}
+        }
+    }
+
+    /* --------------------------------------------------- stare autentificare */
+
+    private fun handleAuth(state: TdApi.AuthorizationState) {
+        when (state) {
+            is TdApi.AuthorizationStateWaitTdlibParameters -> {
+                if (!parametersSent) { parametersSent = true; sendParameters() }
+                else publishAuth("connecting", "TDLib configurat. Aștept autentificarea…")
+            }
+            is TdApi.AuthorizationStateWaitPhoneNumber ->
+                publishAuth("wait_phone", "Introdu numărul de telefon în format internațional.")
+            is TdApi.AuthorizationStateWaitCode ->
+                publishAuth("wait_code", "Introdu codul de conectare primit în Telegram sau prin SMS.")
+            is TdApi.AuthorizationStateWaitPassword ->
+                publishAuth(
+                    "wait_password",
+                    if (state.passwordHint.isNullOrBlank()) "Introdu parola de verificare în doi pași."
+                    else "Indiciu parolă: " + state.passwordHint
+                )
+            is TdApi.AuthorizationStateWaitOtherDeviceConfirmation ->
+                publishAuth("wait_other_device", "Confirmă conectarea pe celălalt dispozitiv Telegram.")
+            is TdApi.AuthorizationStateWaitRegistration ->
+                publishAuth("registration_required", "Acest număr nu are cont Telegram. Înregistrarea nu este disponibilă în Pulse.")
+            is TdApi.AuthorizationStateReady -> {
+                publishAuth("ready", "Contul Telegram este conectat.")
+                TelegramDownloads.refreshAfterLogin()
+            }
+            is TdApi.AuthorizationStateLoggingOut -> publishAuth("logging_out", "Se deconectează contul Telegram…")
+            is TdApi.AuthorizationStateClosing -> publishAuth("closing", "Se închide clientul Telegram…")
+            is TdApi.AuthorizationStateClosed -> {
+                client = null
+                parametersSent = false
+                publishAuth("closed", "Sesiunea Telegram a fost închisă.")
+            }
+            else -> publishAuth("connecting", "Telegram procesează starea de autentificare…")
+        }
+    }
+
+    private fun sendParameters() {
+        val c = client
+        val context = appContext
+        if (c == null || context == null) { parametersSent = false; return }
+        try {
+            val dbDir = dbDirectory(context).apply { mkdirs() }
+            val fDir = filesDirectory(context).apply { mkdirs() }
+            val params = TdApi.SetTdlibParameters(
+                false,
+                dbDir.absolutePath,
+                fDir.absolutePath,
+                databaseKey(context),
+                true, true, true, false,
+                apiId, apiHash,
+                Locale.getDefault().language.ifBlank { "en" },
+                Build.MODEL ?: "Android",
+                Build.VERSION.RELEASE ?: "Android",
+                "Pulse 4.1"
+            )
+            c.send(params) { r ->
+                if (r is TdApi.Error) {
+                    parametersSent = false
+                    publishAuth("error", "TDLib a respins parametrii: " + (r.message ?: ""))
+                }
+            }
+        } catch (e: Throwable) {
+            parametersSent = false
+            publishAuth("error", safe(e))
+        }
+    }
+
+    /* ----------------------------------------------------------- acțiuni auth */
+
+    fun submitPhone(phone: String): String? {
+        val normalized = phone.trim()
+        if (!normalized.matches(Regex("^\\+[1-9][0-9]{6,14}$")))
+            return "Număr invalid. Folosește formatul internațional, de exemplu +407xxxxxxxx."
+        val c = client ?: return "Pornește mai întâi conexiunea Telegram."
+        c.send(TdApi.SetAuthenticationPhoneNumber(normalized, TdApi.PhoneNumberAuthenticationSettings())) { r ->
+            if (r is TdApi.Error) publishAuth("error", r.message ?: "Eroare la trimiterea numărului.")
+        }
+        return null
+    }
+
+    fun submitCode(code: String): String? {
+        val value = code.trim().replace(" ", "")
+        if (value.length !in 4..10 || !value.all { it.isDigit() })
+            return "Codul introdus nu pare valid."
+        val c = client ?: return "Clientul Telegram nu este inițializat."
+        c.send(TdApi.CheckAuthenticationCode(value)) { r ->
+            if (r is TdApi.Error) publishAuth("error", r.message ?: "Cod respins.")
+        }
+        return null
+    }
+
+    fun submitPassword(password: String): String? {
+        if (password.isBlank()) return "Introdu parola de verificare în doi pași."
+        val c = client ?: return "Clientul Telegram nu este inițializat."
+        c.send(TdApi.CheckAuthenticationPassword(password)) { r ->
+            if (r is TdApi.Error) publishAuth("error", r.message ?: "Parolă respinsă.")
+        }
+        return null
+    }
+
+    /** Deconectare reală: TDLib închide sesiunea și curăță datele de autentificare. */
+    fun logout() {
+        val c = client ?: return
+        publishAuth("logging_out", "Se deconectează contul Telegram…")
+        c.send(TdApi.LogOut()) { r ->
+            if (r is TdApi.Error) publishAuth("error", r.message ?: "Deconectarea a eșuat.")
+        }
+    }
+
+    /* --------------------------------------------------------------- cereri */
+
+    /**
+     * Cerere sincronă (doar de pe fire de fundal). Întoarce rezultatul sau TdApi.Error.
+     */
+    fun send(query: TdApi.Function<*>): TdApi.Object {
+        val c = client ?: return TdApi.Error(400, "Clientul Telegram nu este pornit.")
+        if (Looper.myLooper() == Looper.getMainLooper())
+            return TdApi.Error(400, "Cerere TDLib pe firul principal")
+        val latch = CountDownLatch(1)
+        val out = arrayOfNulls<TdApi.Object>(1)
+        try {
+            c.send(query, { r -> out[0] = r; latch.countDown() }) { e ->
+                out[0] = TdApi.Error(500, e.message ?: "excepție TDLib"); latch.countDown()
+            }
+        } catch (e: Throwable) {
+            return TdApi.Error(500, safe(e))
+        }
+        latch.await(45, TimeUnit.SECONDS)
+        return out[0] ?: TdApi.Error(500, "Timp expirat pentru cererea TDLib.")
+    }
+
+    fun accountInfo(): JSONObject {
+        val o = JSONObject()
+        o.put("state", authState)
+        o.put("message", lastMessage)
+        o.put("hasSession", appContext?.let { hasSavedSession(it) } ?: false)
+        if (!isReady) return o
+        val me = send(TdApi.GetMe())
+        if (me is TdApi.User) {
+            val name = (me.firstName + " " + (me.lastName ?: "")).trim()
+            o.put("name", name)
+            o.put("phone", me.phoneNumber ?: "")
+            val un = me.usernames
+            if (un != null && un.editableUsername != null && un.editableUsername.isNotEmpty())
+                o.put("username", "@" + un.editableUsername)
+        }
+        return o
+    }
+
+    /* ------------------------------------------------- cheia bazei (Keystore) */
+
+    private fun databaseKey(context: Context): ByteArray {
+        val prefs = context.getSharedPreferences("pulse_tg_tdlib", Context.MODE_PRIVATE)
+        val stored = prefs.getString("db_key", null)
+        if (!stored.isNullOrBlank()) {
+            try {
+                val raw = Base64.decode(stored, Base64.NO_WRAP)
+                val iv = raw.copyOfRange(0, 12)
+                val cipherText = raw.copyOfRange(12, raw.size)
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.DECRYPT_MODE, keystoreKey(), GCMParameterSpec(128, iv))
+                return cipher.doFinal(cipherText)
+            } catch (_: Exception) {
+                prefs.edit().remove("db_key").apply()
+            }
+        }
+        val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, keystoreKey())
+        val encrypted = cipher.iv + cipher.doFinal(key)
+        prefs.edit().putString("db_key", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+        return key
+    }
+
+    private fun keystoreKey(): SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val alias = "pulse.telegram.tdlib.db"
+        (ks.getKey(alias, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance("AES", "AndroidKeyStore")
+        generator.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                alias,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+                    android.security.keystore.KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun safeMessage(error: Throwable): String =
+        error.message?.take(240)?.replace(Regex("[\\r\\n]+"), " ") ?: error.javaClass.simpleName
+
+    private fun safe(e: Throwable): String = safeMessage(e)
+
+    private fun publishAuth(state: String, message: String) {
+        authState = state
+        lastMessage = message
+        val payload = JSONObject().put("state", state).put("message", message)
+        emit("auth", payload.toString())
+    }
+}
