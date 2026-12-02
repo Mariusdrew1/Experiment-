@@ -316,3 +316,16 @@ class TelegramAuthManager(
 =======
 <section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificare directă, fără server intermediar sau bot.</p><div class="tg-api-status" data-tgstatus>API credentials: neconfigurate</div></section><button class="tg-auth-btn" data-tg-connect>Conectează Telegram</button><button class="tg-api-btn" data-tgapi><div><b>Telegram API credentials</b><span>API ID și API Hash · stocare criptată</span></div><span>›</span></button><p class="tg-note">
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/java/ro/lingurar/pulse/TelegramAuthManager.kt ===
+<<<<<<< FIND
+        context.mainExecutor.execute { emit(js) }
+=======
+        android.os.Handler(android.os.Looper.getMainLooper()).post { emit(js) }
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+modal.remove();refreshApiStatus();W.toast("Credentialele au fost salvate criptat");
+=======
+modal.remove();refreshApiStatus();W.toast("Credentialele au fost salvate criptat");if(authModal){try{var saved=apiCredentials();PulseNative.tgStart(saved.id,saved.hash);}catch(e){W.toast("TDLib nu este disponibilă în acest build");}}
+>>>>>>> REPLACE
