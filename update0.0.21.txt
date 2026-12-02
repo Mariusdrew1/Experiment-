@@ -309,3 +309,10 @@ class TelegramAuthManager(
   refreshApiStatus();
   pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();if(e.target.closest("[data-tgapi]"))openApiDialog();if(e.target.closest("[data-tg-connect]"))openAuthDialog();});
 >>>>>>> REPLACE
+
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+<section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificarea reală necesită clientul nativ TDLib. Pregătește API credentials pentru integrarea următoare.</p><div class="tg-api-status" data-tgstatus>API credentials: neconfigurate</div></section><button class="tg-api-btn" data-tgapi><div><b>Telegram API credentials</b><span>API ID și API Hash · stocare criptată</span></div><span>›</span></button><p class="tg-note">
+=======
+<section class="tg-connect"><b>Conectează contul Telegram</b><p>Autentificare directă, fără server intermediar sau bot.</p><div class="tg-api-status" data-tgstatus>API credentials: neconfigurate</div></section><button class="tg-auth-btn" data-tg-connect>Conectează Telegram</button><button class="tg-api-btn" data-tgapi><div><b>Telegram API credentials</b><span>API ID și API Hash · stocare criptată</span></div><span>›</span></button><p class="tg-note">
+>>>>>>> REPLACE
