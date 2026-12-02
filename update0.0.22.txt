@@ -1,0 +1,20 @@
+=== PATCH: CinemmaPocket/app/src/main/java/ro/lingurar/pulse/TelegramAuthManager.kt ===
+<<<<<<< FIND
+            } else {
+                publish(currentState, "Clientul Telegram este deja inițializat.")
+            }
+=======
+            } else {
+                // Reia interogarea stării existente. Dacă TDLib a respins parametrii,
+                // callback-ul SetTdlibParameters a resetat parametersSent=false,
+                // iar handleState poate trimite din nou parametrii corectați.
+                val active = client ?: return
+                active.send(TdApi.GetAuthorizationState()) { result ->
+                    when (result) {
+                        is TdApi.AuthorizationState -> handleState(result, apiId, apiHash)
+                        is TdApi.Error -> publish("error", result.message)
+                        else -> publish(currentState, "Verific starea conexiunii Telegram…")
+                    }
+                }
+            }
+>>>>>>> REPLACE
