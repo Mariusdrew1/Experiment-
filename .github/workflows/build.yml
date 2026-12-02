@@ -232,6 +232,44 @@ jobs:
           echo "TDLib pinned commit: $TD_COMMIT" >> "$GITHUB_STEP_SUMMARY"
           du -h CinemmaPocket/tdlib/src/main/jniLibs/arm64-v8a/libtdjni.so
 
+      - name: Configurează Telegram API din GitHub Secrets
+        shell: bash
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_API_ID" || { echo "::error::Lipsește secretul TELEGRAM_API_ID"; exit 1; }
+          test -n "$TELEGRAM_API_HASH" || { echo "::error::Lipsește secretul TELEGRAM_API_HASH"; exit 1; }
+          python3 - <<'PY'
+          import json, os, pathlib
+          assets = pathlib.Path("CinemmaPocket/app/src/main/assets")
+          config = {
+              "id": os.environ["TELEGRAM_API_ID"],
+              "hash": os.environ["TELEGRAM_API_HASH"]
+          }
+          (assets / "telegram-config.js").write_text(
+              "window.PULSE_TG_CONFIG = " + json.dumps(config) + ";\\n",
+              encoding="utf-8"
+          )
+          app = assets / "pulse-app.js"
+          source = app.read_text(encoding="utf-8")
+          old = 'function apiCredentials(){try{return {id:Android.secGet("tg_api_id")||"",hash:Android.secGet("tg_api_hash")||""}}catch(e){return {id:"",hash:""}}}'
+          new = 'function apiCredentials(){return window.PULSE_TG_CONFIG||{id:"",hash:""}}'
+          if old not in source:
+              raise SystemExit("Nu am găsit funcția apiCredentials() exactă; build oprit pentru siguranță.")
+          app.write_text(source.replace(old, new, 1), encoding="utf-8")
+          index = assets / "index.html"
+          html = index.read_text(encoding="utf-8")
+          tag = '<script src="telegram-config.js"></script>'
+          if tag not in html:
+              if "</head>" in html:
+                  html = html.replace("</head>", tag + "</head>", 1)
+              else:
+                  html = tag + html
+          html = html.replace("</style>", '[data-tgapi],.tg-api-btn,[data-tgstatus],.tg-api-status{display:none!important}</style>', 1)
+          index.write_text(html, encoding="utf-8")
+          PY
       - name: Validează fișierele
         shell: bash
         run: |
