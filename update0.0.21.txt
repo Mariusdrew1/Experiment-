@@ -1,0 +1,311 @@
+=== FILE: app/src/main/java/ro/lingurar/pulse/TelegramAuthManager.kt ===
+package ro.lingurar.pulse
+
+import android.content.Context
+import android.os.Build
+import android.util.Base64
+import android.webkit.WebView
+import org.json.JSONObject
+import org.drinkless.tdlib.Client
+import org.drinkless.tdlib.TdApi
+import java.security.KeyStore
+import java.util.Locale
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * Native TDLib authentication controller. Credentials are supplied by the existing
+ * encrypted Pulse credential store and are never written to logs or returned to JS.
+ */
+class TelegramAuthManager(
+    private val context: Context,
+    private val webView: WebView,
+    private val emit: (String) -> Unit
+) {
+    @Volatile private var client: Client? = null
+    @Volatile private var parametersSent = false
+    @Volatile private var currentState = "idle"
+
+    private fun publish(state: String, message: String = "") {
+        currentState = state
+        val payload = JSONObject().put("state", state).put("message", message)
+        val js = "window.onTelegramAuthUpdate&&window.onTelegramAuthUpdate(JSON.parse(" +
+            JSONObject.quote(payload.toString()) + "))"
+        context.mainExecutor.execute { emit(js) }
+    }
+
+    @Synchronized
+    fun start(apiIdText: String, apiHash: String) {
+        val apiId = apiIdText.toIntOrNull()
+        if (apiId == null || apiId <= 0 || apiHash.length < 20) {
+            publish("error", "API ID sau API Hash invalid. Verifică datele salvate.")
+            return
+        }
+        try {
+            if (client == null) {
+                publish("connecting", "Inițializez clientul Telegram securizat…")
+                val created = Client.create(
+                    { obj ->
+                        when (obj) {
+                            is TdApi.UpdateAuthorizationState -> handleState(obj.authorizationState, apiId, apiHash)
+                        }
+                    },
+                    { error -> publish("error", error.message ?: "Eroare internă TDLib") },
+                    { error -> publish("error", error.message ?: "Eroare TDLib") }
+                )
+                client = created
+                created.send(TdApi.GetAuthorizationState()) { result ->
+                    if (result is TdApi.AuthorizationState) handleState(result, apiId, apiHash)
+                    else if (result is TdApi.Error) publish("error", result.message)
+                }
+            } else {
+                publish(currentState, "Clientul Telegram este deja inițializat.")
+            }
+        } catch (e: Throwable) {
+            publish("error", safeMessage(e))
+        }
+    }
+
+    private fun handleState(state: TdApi.AuthorizationState, apiId: Int, apiHash: String) {
+        when (state) {
+            is TdApi.AuthorizationStateWaitTdlibParameters -> {
+                if (parametersSent) return
+                parametersSent = true
+                try {
+                    val root = context.filesDir
+                    val db = java.io.File(root, "telegram/tdlib").apply { mkdirs() }
+                    val files = java.io.File(root, "telegram/files").apply { mkdirs() }
+                    val params = TdApi.SetTdlibParameters(
+                        false,
+                        db.absolutePath,
+                        files.absolutePath,
+                        databaseKey(),
+                        true,
+                        true,
+                        true,
+                        false,
+                        apiId,
+                        apiHash,
+                        Locale.getDefault().language.ifBlank { "en" },
+                        Build.MODEL ?: "Android",
+                        Build.VERSION.RELEASE ?: "Android",
+                        "Pulse"
+                    )
+                    client?.send(params) { result ->
+                        if (result is TdApi.Error) {
+                            parametersSent = false
+                            publish("error", result.message)
+                        }
+                    }
+                    publish("connecting", "TDLib configurat. Aștept autentificarea Telegram…")
+                } catch (e: Throwable) {
+                    parametersSent = false
+                    publish("error", safeMessage(e))
+                }
+            }
+            is TdApi.AuthorizationStateWaitPhoneNumber ->
+                publish("wait_phone", "Introdu numărul de telefon în format internațional.")
+            is TdApi.AuthorizationStateWaitCode ->
+                publish("wait_code", "Introdu codul de conectare primit în Telegram sau prin SMS.")
+            is TdApi.AuthorizationStateWaitPassword ->
+                publish("wait_password", if (state.passwordHint.isNullOrBlank()) "Introdu parola de verificare în doi pași." else "Indiciu parolă: " + state.passwordHint)
+            is TdApi.AuthorizationStateReady ->
+                publish("ready", "Contul Telegram este conectat.")
+            is TdApi.AuthorizationStateWaitRegistration ->
+                publish("registration_required", "Acest număr nu are încă un cont Telegram. Înregistrarea nu este activată în această etapă.")
+            is TdApi.AuthorizationStateWaitOtherDeviceConfirmation ->
+                publish("wait_other_device", "Confirmă conectarea pe celălalt dispozitiv.")
+            is TdApi.AuthorizationStateLoggingOut, is TdApi.AuthorizationStateClosing ->
+                publish("closing", "Se închide sesiunea Telegram…")
+            is TdApi.AuthorizationStateClosed -> {
+                client = null
+                parametersSent = false
+                publish("closed", "Sesiunea Telegram este închisă.")
+            }
+            else -> publish("connecting", "Telegram procesează starea de autentificare…")
+        }
+    }
+
+    fun submitPhone(phone: String) {
+        val normalized = phone.trim()
+        if (!normalized.matches(Regex("^\\+[1-9][0-9]{6,14}$"))) {
+            publish("error", "Număr invalid. Folosește formatul internațional, de exemplu +407…")
+            return
+        }
+        val c = client ?: return publish("error", "Inițializează mai întâi conexiunea Telegram.")
+        c.send(TdApi.SetAuthenticationPhoneNumber(normalized, TdApi.PhoneNumberAuthenticationSettings())) { result ->
+            if (result is TdApi.Error) publish("error", result.message)
+        }
+    }
+
+    fun submitCode(code: String) {
+        val value = code.trim().replace(" ", "")
+        if (value.length !in 4..10 || !value.all { it.isDigit() }) {
+            publish("error", "Codul introdus nu pare valid.")
+            return
+        }
+        val c = client ?: return publish("error", "Clientul Telegram nu este inițializat.")
+        c.send(TdApi.CheckAuthenticationCode(value)) { result ->
+            if (result is TdApi.Error) publish("error", result.message)
+        }
+    }
+
+    fun submitPassword(password: String) {
+        if (password.isBlank()) return publish("error", "Introdu parola de verificare în doi pași.")
+        val c = client ?: return publish("error", "Clientul Telegram nu este inițializat.")
+        c.send(TdApi.CheckAuthenticationPassword(password)) { result ->
+            if (result is TdApi.Error) publish("error", result.message)
+        }
+    }
+
+    fun status() = currentState
+
+    private fun databaseKey(): ByteArray {
+        val prefs = context.getSharedPreferences("pulse_tg_tdlib", Context.MODE_PRIVATE)
+        val stored = prefs.getString("db_key", null)
+        if (!stored.isNullOrBlank()) {
+            try {
+                val raw = Base64.decode(stored, Base64.NO_WRAP)
+                val iv = raw.copyOfRange(0, 12)
+                val cipherText = raw.copyOfRange(12, raw.size)
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.DECRYPT_MODE, keystoreKey(), GCMParameterSpec(128, iv))
+                return cipher.doFinal(cipherText)
+            } catch (_: Exception) {
+                prefs.edit().remove("db_key").apply()
+            }
+        }
+        val key = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, keystoreKey())
+        val encrypted = cipher.iv + cipher.doFinal(key)
+        prefs.edit().putString("db_key", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+        return key
+    }
+
+    private fun keystoreKey(): SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val alias = "pulse.telegram.tdlib.db"
+        val existing = ks.getKey(alias, null) as? SecretKey
+        if (existing != null) return existing
+        val generator = KeyGenerator.getInstance("AES", "AndroidKeyStore")
+        generator.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                alias,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT
+            ).setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+
+    private fun safeMessage(error: Throwable): String =
+        error.message?.take(240)?.replace(Regex("[\\r\\n]+"), " ") ?: error.javaClass.simpleName
+}
+=== PATCH: app/src/main/java/ro/lingurar/pulse/PulseNative.kt ===
+<<<<<<< FIND
+    private var lastKey = ""
+=======
+    private var lastKey = ""
+    private val telegramAuth = TelegramAuthManager(act, wv) { code -> emit(code) }
+>>>>>>> REPLACE
+<<<<<<< FIND
+    fun onPlayerResult(res: Int, d: Intent?) {
+=======
+    @JavascriptInterface
+    fun tgStart(apiId: String, apiHash: String) {
+        pool.execute { telegramAuth.start(apiId, apiHash) }
+    }
+
+    @JavascriptInterface
+    fun tgPhone(phone: String) {
+        pool.execute { telegramAuth.submitPhone(phone) }
+    }
+
+    @JavascriptInterface
+    fun tgCode(code: String) {
+        pool.execute { telegramAuth.submitCode(code) }
+    }
+
+    @JavascriptInterface
+    fun tgPassword(password: String) {
+        pool.execute { telegramAuth.submitPassword(password) }
+    }
+
+    @JavascriptInterface
+    fun tgStatus(): String = telegramAuth.status()
+
+    fun onPlayerResult(res: Int, d: Intent?) {
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/index.html ===
+<<<<<<< FIND
+.tg-api-actions .save{background:#267fc3;font-weight:700}
+=======
+.tg-api-actions .save{background:#267fc3;font-weight:700}
+.tg-auth-btn{margin:10px 4px 0;width:calc(100% - 8px);padding:15px;border-radius:14px;background:#2586cf;color:#fff;font-weight:750}
+.tg-auth-btn:disabled{opacity:.45}
+.tg-auth-state{margin:12px 4px;padding:13px 14px;border:1px solid #ffffff12;background:#ffffff06;border-radius:13px;color:#aab1c5;font-size:12px;line-height:1.5}
+.tg-auth-modal{position:fixed;inset:0;z-index:610;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:14px calc(14px) calc(var(--sb) + 14px);backdrop-filter:blur(5px)}
+.tg-auth-panel{width:100%;max-width:440px;background:#171824;border:1px solid #ffffff18;border-radius:24px;padding:20px;box-shadow:0 24px 70px #000b}
+.tg-auth-panel h2{margin:0 0 7px;font-size:19px}
+.tg-auth-panel p{margin:0 0 15px;color:var(--mu);font-size:13px;line-height:1.5}
+.tg-auth-panel label{display:block;font-size:12px;color:#aab1c5;margin:12px 0 6px}
+.tg-auth-panel input{width:100%;border:1px solid #ffffff17;background:#0e1018;border-radius:12px;padding:14px;color:var(--tx);outline:none;font-size:15px}
+.tg-auth-panel input:focus{border-color:#388bd0}
+.tg-auth-panel .tg-auth-submit{width:100%;padding:14px;margin-top:16px;border-radius:12px;background:#267fc3;font-weight:750}
+.tg-auth-panel .tg-auth-cancel{width:100%;padding:12px;margin-top:7px;border-radius:12px;background:#ffffff09}
+>>>>>>> REPLACE
+=== PATCH: app/src/main/assets/pulse-app.js ===
+<<<<<<< FIND
+  function apiCredentials(){try{return {id:Android.secGet("tg_api_id")||"",hash:Android.secGet("tg_api_hash")||""}}catch(e){return {id:"",hash:""}}}
+=======
+  var authModal=null,authState="idle";
+  function apiCredentials(){try{return {id:Android.secGet("tg_api_id")||"",hash:Android.secGet("tg_api_hash")||""}}catch(e){return {id:"",hash:""}}}
+>>>>>>> REPLACE
+<<<<<<< FIND
+  refreshApiStatus();
+  pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();if(e.target.closest("[data-tgapi]"))openApiDialog();});
+=======
+  function authFields(){
+    if(!authModal)return;
+    var phone=authModal.querySelector("[data-tg-phone]"),code=authModal.querySelector("[data-tg-code]"),pass=authModal.querySelector("[data-tg-pass]"),btn=authModal.querySelector("[data-tg-submit]");
+    if(phone)phone.parentElement.style.display=authState==="wait_phone"?"block":"none";
+    if(code)code.parentElement.style.display=authState==="wait_code"?"block":"none";
+    if(pass)pass.parentElement.style.display=authState==="wait_password"?"block":"none";
+    if(btn)btn.textContent=authState==="wait_phone"?"Trimite codul":authState==="wait_code"?"Verifică codul":authState==="wait_password"?"Confirmă parola":"Conectare";
+  }
+  function authUpdate(data){
+    authState=data.state||"error";
+    var st=pg.querySelector("[data-tg-auth-state]");
+    if(st){st.textContent=data.message||({ready:"Telegram conectat",wait_phone:"Aștept numărul de telefon",wait_code:"Aștept codul de conectare",wait_password:"Aștept parola 2FA"}[authState]||"Stare Telegram: "+authState);st.style.color=authState==="ready"?"#55d99b":"#aab1c5";}
+    var btn=pg.querySelector("[data-tg-connect]");if(btn)btn.textContent=authState==="ready"?"Telegram conectat":authState==="connecting"?"Se conectează…":"Conectează Telegram";
+    if(authModal)authFields();
+    if(data.state==="error")W.toast(data.message||"Eroare Telegram");
+    if(data.state==="ready"&&authModal){authModal.remove();authModal=null;W.toast("Contul Telegram a fost conectat");}
+  }
+  window.onTelegramAuthUpdate=authUpdate;
+  function openAuthDialog(){
+    if(authModal){authModal.remove();authModal=null;}
+    authState="connecting";
+    authModal=document.createElement("div");authModal.className="tg-auth-modal";
+    authModal.innerHTML='<div class="tg-auth-panel"><h2>Conectare Telegram</h2><p>Autentificare directă prin TDLib. Codul și parola sunt trimise către Telegram prin clientul nativ; nu sunt salvate în Pulse.</p><label>Număr de telefon<input data-tg-phone type="tel" autocomplete="tel" placeholder="+407xxxxxxxx"></label><label>Cod Telegram<input data-tg-code inputmode="numeric" autocomplete="one-time-code" placeholder="Cod primit"></label><label>Parolă 2FA<input data-tg-pass type="password" autocomplete="current-password" placeholder="Parola Telegram"></label><button class="tg-auth-submit" data-tg-submit>Conectare</button><button class="tg-auth-cancel" data-tg-cancel>Închide</button></div>';
+    pg.appendChild(authModal);authFields();
+    authModal.addEventListener("click",function(ev){
+      if(ev.target===authModal||ev.target.closest("[data-tg-cancel]")){authModal.remove();authModal=null;return;}
+      if(!ev.target.closest("[data-tg-submit]"))return;
+      try{
+        if(authState==="wait_phone")PulseNative.tgPhone(authModal.querySelector("[data-tg-phone]").value);
+        else if(authState==="wait_code")PulseNative.tgCode(authModal.querySelector("[data-tg-code]").value);
+        else if(authState==="wait_password")PulseNative.tgPassword(authModal.querySelector("[data-tg-pass]").value);
+        else {var c=apiCredentials();if(!c.id||!c.hash){W.toast("Configurează mai întâi API ID și API Hash");openApiDialog();return;}PulseNative.tgStart(c.id,c.hash);}
+      }catch(err){W.toast("Interfața TDLib nu este disponibilă în acest build");}
+    });
+    try{var c=apiCredentials();if(c.id&&c.hash)PulseNative.tgStart(c.id,c.hash);else{authState="wait_phone";authFields();openApiDialog();}}catch(e){W.toast("TDLib nu este disponibilă");}
+  }
+  refreshApiStatus();
+  pg.addEventListener("click",function(e){if(e.target.closest("[data-tgback]")){pageClose();return;}if(e.target.closest("[data-tgdots]"))showMenu();if(e.target.closest("[data-tgapi]"))openApiDialog();if(e.target.closest("[data-tg-connect]"))openAuthDialog();});
+>>>>>>> REPLACE
