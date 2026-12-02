@@ -1,4 +1,4 @@
-=== PATCH: CinemmaPocket/app/src/main/java/ro/lingurar/pulse/TelegramAuthManager.kt ===
+=== PATCH: app/src/main/java/ro/lingurar/pulse/TelegramAuthManager.kt ===
 <<<<<<< FIND
             } else {
                 publish(currentState, "Clientul Telegram este deja inițializat.")
