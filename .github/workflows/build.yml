@@ -244,10 +244,14 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib
           assets = pathlib.Path("CinemmaPocket/app/src/main/assets")
-          config = {
-              "id": os.environ["TELEGRAM_API_ID"],
-              "hash": os.environ["TELEGRAM_API_HASH"]
-          }
+          import re
+          api_id = os.environ["TELEGRAM_API_ID"].strip()
+          api_hash = os.environ["TELEGRAM_API_HASH"].strip()
+          if not api_id.isdigit():
+              raise SystemExit("TELEGRAM_API_ID trebuie să conțină doar cifre.")
+          if not re.fullmatch(r"[0-9a-fA-F]{32}", api_hash):
+              raise SystemExit("TELEGRAM_API_HASH trebuie să aibă 32 de caractere hexazecimale.")
+          config = {"id": api_id, "hash": api_hash}
           (assets / "telegram-config.js").write_text(
               "window.PULSE_TG_CONFIG = " + json.dumps(config) + ";\n",
               encoding="utf-8"
